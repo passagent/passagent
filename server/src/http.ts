@@ -3,6 +3,7 @@ import { type IncomingMessage, type Server, type ServerResponse, createServer } 
 import type { Socket } from 'node:net'
 import { promisify } from 'node:util'
 import { brotliCompress, constants, gzip } from 'node:zlib'
+import { packed } from 'escrow-sdk/bytes'
 import type { Rpc } from 'escrow-sdk/rpc'
 import { type Api, Refusal, eventFilter } from './api.ts'
 import { MAX_BLOB, type Blobs } from './blobs.ts'
@@ -84,6 +85,8 @@ export function http(p: Parts) {
       allow('read', who); const hash = m[1]!, none = new Refusal(404, 'not_found', 'There is no file with this hash here.')
       if (method === 'HEAD') { const len = await blobs.len(hash); if (len === null) throw none; res.writeHead(200, { ...FILE, 'content-length': String(len) }); res.end(); return }
       const body = await blobs.get(hash); if (!body) throw none
+      // The same file as text, for a browser that holds back downloads. Its hash is compared like that of any other copy.
+      if (url.searchParams.get('as') === 'json') return json(req, res, 200, packed(hash, body), { 'cache-control': FILE['cache-control'] })
       res.writeHead(200, { ...FILE, 'content-length': String(body.length) }); res.end(body); return
     }
     if (path === '/api/v1/webhooks' && method === 'POST') throw new Refusal(501, 'not_available', 'Webhooks come with a later version. Use /api/v1/stream.')

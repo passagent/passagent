@@ -12,3 +12,4 @@ onmessage = async ({ data }: MessageEvent<Ask>) => {
   } catch (e) { say({ id, failed: e instanceof EngineError ? e.code : 'engine_failure', text: (e as Error)?.message ?? 'The check stopped with an error.' }) }
   running.delete(id)
 }
+say({ ready: true })

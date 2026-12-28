@@ -134,10 +134,16 @@ test('what a form refuses, field by field', () => {
   assert.deepEqual(errors('text.localize', { placeholders: 'a\ud800' }), ['placeholders: This text has a broken character in it'])
   assert.deepEqual(errors('data.extract', { fields: 'a:text b' }), ['fields: Every field needs a type, like total:number'])
   assert.deepEqual(errors('data.extract', { fields: 'a:money' }), ['fields: Every field needs a type, like total:number'])
-  assert.deepEqual(errors('formula.fit', { maxLen: '40', rows: '1=2 2=3 3=4' }), ['rows: The rows are too few to mean anything'])
-  assert.deepEqual(errors('formula.fit', { maxLen: '40', rows: '1=2 2=2 3=2 4=2' }), ['rows: The rows are too few to mean anything'])
-  assert.deepEqual(errors('formula.fit', { maxLen: '40', rows: '1=2 1=3 3=4 5=6' }), ['rows: The rows are not valid'])
-  assert.equal(formulaRows('1=2 2=3 3=4 9223372036854775808=1'), 'The rows are not valid')
+  assert.deepEqual(errors('formula.fit', { maxLen: '40', rows: '1=2 2=3 3=4' }), ['rows: At least 4 rows are needed. There are 3'])
+  assert.deepEqual(errors('formula.fit', { maxLen: '40', rows: '1=2' }), ['rows: At least 4 rows are needed. There is 1'])
+  assert.deepEqual(errors('formula.fit', { maxLen: '40', rows: '1=2 2=2 3=2 4=2' }), ['rows: Every row has the same output. Add one with another'])
+  assert.deepEqual(errors('formula.fit', { maxLen: '40', rows: '1=2 1=3 3=4 5=6' }), ['rows: The input 1 is there twice'])
+  // One field that is wrong does not hide what is wrong with another.
+  assert.deepEqual(errors('formula.fit', { maxLen: '0', rows: '1=2 2' }), ['maxLen: Between 1 and 120', 'rows: Write each row as input=output in whole numbers, like 3=6. This one is not: 2'])
+  assert.deepEqual(errors('formula.fit', { maxLen: '40', rows: '' }), ['rows: Rows the formula has to fit is missing'])
+  assert.equal(formulaRows('0=1 -0=2 3=4 5=6'), 'The input 0 is there twice'); assert.equal(formulaRows(Array.from({ length: 65 }, (_, i) => `${i}=${i}`).join(' ')), '64 rows at most. There are 65')
+  assert.equal(formulaRows('1=2 2=3 3=4 9223372036854775808=1'), 'This row has a number that is too large: 9223372036854775808=1'); assert.ok(Array.isArray(formulaRows('1=2 2=3 3=4 -9223372036854775808=1')))
+  assert.equal(formulaRows(`1=2 2=3 3=4 ${'9'.repeat(40)}=1`), `This row has a number that is too large: ${'9'.repeat(23)}…`)
   assert.deepEqual(formulaRows(' 1=2\n2=-3 3=4 4=5 '), [[1n, 2n], [2n, -3n], [3n, 4n], [4n, 5n]])
   // A field that does not count is not looked at.
   const only: FieldSpec[] = [{ ...type('custom').fields[0]!, key: 'x', type: 'integer', required: true, when: { key: 'y', in: ['1'] } }]

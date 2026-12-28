@@ -1,5 +1,5 @@
 /** The server's side of the SDK: reads, files and the stream of events. DESIGN.md sections 11.1 and 11.4. Everything a file says is compared with its hash. */
-import { EMPTY_HASH, hashOf } from './bytes.ts'
+import { EMPTY_HASH, hashOf, unpack } from './bytes.ts'
 import { Fail } from './fail.ts'
 import type { ChainEvent, EventFilter, Hex32 } from './types.ts'
 
@@ -7,6 +7,7 @@ export interface Launch { tokenMint: string | null; xUrl: string | null }
 type Query = Record<string, unknown>
 const query = (q: Query = {}) => { const p = new URLSearchParams(); for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length)) p.set(k, Array.isArray(v) ? v.join(',') : String(v)); const s = p.toString(); return s ? `?${s}` : '' }
 export const MAX_BLOB = 1_048_576
+const rest = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 export class Api {
   base: string; ask: typeof fetch; mirrors: string[]
@@ -45,20 +46,31 @@ export class Api {
   }
   private places = (hash: Hex32) => [`${this.base}/v1/blobs/${hash}`, ...this.mirrors.map((m) => `${m}/v1/blobs/${hash}`)]
   async has(hash: Hex32): Promise<boolean> { if (hash === EMPTY_HASH) return true; for (const url of this.places(hash)) try { if ((await this.ask(url, { method: 'HEAD', signal: AbortSignal.timeout(10_000) })).ok) return true } catch { /* the next one */ } return false }
-  /** The file with this hash, from the first place that has the right one. */
+  /**
+   * The file with this hash, from the first place that has the right one. A place that has it but does not get it across is asked three times.
+   * The second time it packs the file into JSON: download blockers and company filters hold back files, and let a page read its data.
+   */
   async blob(hash: Hex32, o: { signal?: AbortSignal | undefined; max?: number; onBytes?: (loaded: number, total: number | null) => void } = {}): Promise<Uint8Array> {
     if (hash === EMPTY_HASH) return new Uint8Array(0)
-    let wrong = false, large = false
-    for (const url of this.places(hash)) try {
-      const res = await this.ask(url, { signal: o.signal ? AbortSignal.any([o.signal, AbortSignal.timeout(60_000)]) : AbortSignal.timeout(60_000) }); if (!res.ok || !res.body) continue
-      const total = Number(res.headers.get('content-length')) || null, parts: Uint8Array[] = [], max = o.max ?? MAX_BLOB; let n = 0
-      for (const r = res.body.getReader(); ; ) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > max) { void r.cancel(); large = true; break } parts.push(value); o.onBytes?.(n, total) }
-      if (n > max) continue
-      const all = new Uint8Array(n); let at = 0; for (const p of parts) { all.set(p, at); at += p.length }
-      if (hashOf(all) === hash) return all
-      wrong = true
-    } catch { if (o.signal?.aborted) throw new Fail('aborted') }
-    throw new Fail(wrong ? 'hash_mismatch' : large ? 'blob_too_large' : 'blob_missing')
+    const max = o.max ?? MAX_BLOB; let wrong = false, large = false, lost = false
+    for (const url of this.places(hash)) for (let k = 0; k < 3; k++) {
+      let wait = 300 * (k + 1); if (o.signal?.aborted) throw new Fail('aborted')
+      try {
+        const res = await this.ask(k === 1 ? `${url}?as=json` : url, { signal: o.signal ? AbortSignal.any([o.signal, AbortSignal.timeout(k ? 30_000 : 60_000)]) : AbortSignal.timeout(k ? 30_000 : 60_000) })
+        if (res.status === 404) break
+        if (res.ok && res.body) {
+          const total = k === 1 ? null : Number(res.headers.get('content-length')) || null, parts: Uint8Array[] = [], most = k === 1 ? Math.ceil(max / 3) * 4 + 200 : max; let n = 0
+          for (const r = res.body.getReader(); ; ) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > most) { void r.cancel(); break } parts.push(value); o.onBytes?.(n, total) }
+          if (n > most) { large = true; break }
+          const all = new Uint8Array(n); let at = 0; for (const p of parts) { all.set(p, at); at += p.length }
+          if (hashOf(all) === hash) return all
+          const file = k === 1 ? unpack(all) : null; if (file && hashOf(file) === hash) return file
+          wrong = true
+        } else { lost = true; if (res.status === 429 || res.status === 503) wait = Math.min(5, Number(res.headers.get('retry-after')) || 1) * 1000 }
+      } catch { if (o.signal?.aborted) throw new Fail('aborted'); lost = true }
+      if (k < 2) await rest(wait)
+    }
+    throw new Fail(wrong ? 'hash_mismatch' : large ? 'blob_too_large' : 'blob_missing', lost && !wrong && !large ? 'A file this step needs did not arrive. The connection or a download blocker may be holding it back.' : undefined)
   }
 
   /** Calls back for every event that matches, and once more with null after a gap, because something may have been missed. Returns the way to stop. */

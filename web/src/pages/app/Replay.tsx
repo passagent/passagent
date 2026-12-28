@@ -6,7 +6,8 @@ import { adapter, runCheck, useData, useProtocolLoad, useRegistryLoad } from '..
 import type { ReplayOptions, ReplayOutcome, SubmissionDetail, TemplateInfo } from '../../adapter/types'
 import { hexToBytes } from '../../lib/figure'
 import { keyOf, readFile, sizeText } from '../../lib/file'
-import { exampleOf, fillRule, problems } from '../../lib/rule'
+import { problems } from '../../lib/problems'
+import { exampleOf, fillRule } from '../../lib/rule'
 import { textOf } from '../../lib/verdict'
 import { Go, useTitle } from '../../transition/nav'
 import { ActionButton } from '../../ui/action'
@@ -26,7 +27,8 @@ function useRun() {
     c.current?.abort(); const mine = (c.current = new AbortController())
     setDoing('Running')
     const r = await f({ signal: mine.signal, onProgress: (p) => { if (!mine.signal.aborted) setDoing(`${DOING[p.phase] ?? 'Working'}${p.loaded && p.total ? ` ${Math.round((p.loaded / p.total) * 100)}%` : ''}`) } }).catch((): ReplayOutcome => ({ ok: false, error: { code: 'engine_failure', which: null, text: 'The run stopped with an error.' } }))
-    if (!mine.signal.aborted) { setOut(r); setDoing(null) }
+    // a file that is still on its way when another one has failed must not say so over the result
+    if (!mine.signal.aborted) { mine.abort(); setOut(r); setDoing(null) }
   }, [])
   return { out, doing, go, clear: () => { c.current?.abort(); setOut(null); setDoing(null) } }
 }
@@ -48,7 +50,7 @@ export default function Replay() {
 function OfTemplate({ t }: { t: TemplateInfo }) {
   const good = t.samples.find((s) => s.expect === 'pass'), bad = t.samples.find((s) => s.expect === 'fail')
   const [values, setValues] = useState<Record<string, unknown>>(() => ({ ...exampleOf(t.fields), ...good?.values })), [work, setWork] = useState(good?.artifactText ?? ''), [other, setOther] = useState(''), [of, setOf] = useState('')
-  const run = useRun(), now = keyOf([values, work]), first = work === good?.artifactText, wrongs = problems(t.fields, values), sound = !Object.keys(wrongs).length
+  const run = useRun(), now = keyOf([values, work]), first = work === good?.artifactText, wrongs = problems(t.fields, values, t), sound = !Object.keys(wrongs).length
   const go = (w = work) => { if (!sound) return; setOf(keyOf([values, w])); void run.go((o) => runCheck({ check: { templateId: t.id }, params: { values }, artifact: enc.encode(w) }, o)) }
   useEffect(() => { go() }, []) // eslint-disable-line
   const hex = run.out?.ok ? run.out.verdict.digest : '', want = other.trim().toLowerCase().replace(/^0x/, '')

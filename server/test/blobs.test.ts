@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { EMPTY_HASH, hashOf } from 'escrow-sdk/bytes'
+import { EMPTY_HASH, hashOf, unpack } from 'escrow-sdk/bytes'
 import { CHECK, Chain, ENGINE, SUMS, boot, day, until, who } from './kit.ts'
 
 const put = (s: Awaited<ReturnType<typeof boot>>, body: Uint8Array | string) => s.call('/api/v1/blobs', { method: 'PUT', body: typeof body === 'string' ? body : Buffer.from(body) })
@@ -13,6 +13,15 @@ test('a file goes in and comes out under its hash, with the four headers', async
   assert.deepEqual(await (await put(s, '')).json(), { hash: EMPTY_HASH, len: 0 }); assert.equal((await s.call(`/api/v1/blobs/${EMPTY_HASH}`)).status, 200)
   // The checks of the registry are there from the start.
   assert.equal((await (await s.call(`/api/v1/blobs/${CHECK}`)).arrayBuffer()).byteLength, SUMS.checkLen); const e = await s.call(`/engine/${ENGINE}.wasm`); assert.equal(e.headers.get('content-type'), 'application/wasm'); assert.match(e.headers.get('cache-control')!, /immutable/); assert.equal(hashOf(new Uint8Array(await e.arrayBuffer())), ENGINE); await s.stop()
+})
+test('a file and the engine come packed into JSON for a browser that holds back downloads', async () => {
+  const s = await boot(new Chain()), bytes = Uint8Array.from({ length: 1_048_576 }, (_, i) => i * 31), hash = hashOf(bytes); assert.equal((await put(s, bytes)).status, 200)
+  for (const [path, is, len] of [[`/api/v1/blobs/${hash}?as=json`, hash, bytes.length], [`/api/v1/blobs/${CHECK}?as=json`, CHECK, SUMS.checkLen], [`/engine/${ENGINE}.json`, ENGINE, null]] as const) {
+    const r = await s.call(path), body = new Uint8Array(await r.arrayBuffer()), said = JSON.parse(new TextDecoder().decode(body)); assert.equal(r.status, 200)
+    assert.match(r.headers.get('content-type')!, /^application\/json/); assert.equal(r.headers.get('content-disposition'), null); assert.equal(r.headers.get('x-content-type-options'), 'nosniff'); assert.equal(r.headers.get('cache-control'), 'public, max-age=31536000, immutable')
+    assert.equal(said.hash, is); assert.equal(hashOf(unpack(body)!), is); if (len) assert.equal(said.len, len)
+  }
+  assert.equal((await s.call(`/api/v1/blobs/${hashOf('no')}?as=json`)).status, 404); await s.stop()
 })
 test('one byte over a mebibyte is too much, also when the length is not said', async () => {
   const s = await boot(new Chain()); await until(() => s.ready()); assert.equal((await put(s, new Uint8Array(1_048_576))).status, 200)
@@ -40,5 +49,5 @@ test('files of the site: pages find their way, hashed files stay for a year and 
   for (const p of ['/', '/jobs', `/jobs/${who('x')}`, '/docs', '/documentation']) { const r = await s.call(p); assert.equal(r.status, 200); assert.match(r.headers.get('content-type')!, /html/); assert.equal(r.headers.get('cache-control'), 'no-cache') }
   const r = await s.call('/', { headers: { 'accept-encoding': 'br' } }), csp = r.headers.get('content-security-policy')!; assert.equal(r.headers.get('content-encoding'), 'br'); assert.match(csp, /script-src 'self' 'wasm-unsafe-eval' 'sha256-[\w+/=]{44}'(;)/); assert.match(csp, /connect-src 'self' https:\/\/rpc\.example\.org;/); assert.match(csp, /worker-src 'self' blob:/); assert.equal((await s.call('/', { headers: { 'if-none-match': r.headers.get('etag')! } })).status, 304)
   const a = await s.call('/assets/index-aaaaaaaa.js'); assert.match(a.headers.get('cache-control')!, /immutable/); assert.equal((await s.call('/assets/index-bbbbbbbb.js')).status, 404); assert.equal((await s.call('/robots.txt')).status, 404); assert.equal((await s.call('/%2e%2e/%2e%2e/package.json')).status, 404); assert.equal((await s.call('/%zz')).status, 200)
-  await s.db.query('insert into assets (path, type, body, at) values ($1, $2, $3, $4)', ['/assets/index-bbbbbbbb.js', 'text/javascript', Buffer.from('new'), 1]); assert.equal(await (await s.call('/assets/index-bbbbbbbb.js')).text(), 'new'); assert.equal((await s.db.query('select path from assets')).length, 3); await s.stop()
+  await s.db.query('insert into assets (path, type, body, at) values ($1, $2, $3, $4)', ['/assets/index-bbbbbbbb.js', 'text/javascript', Buffer.from('new'), 1]); assert.equal(await (await s.call('/assets/index-bbbbbbbb.js')).text(), 'new'); assert.deepEqual((await s.db.query('select path from assets order by path')).map((x) => x.path), ['/assets/index-aaaaaaaa.js', '/assets/index-bbbbbbbb.js', `/engine/${ENGINE}.json`, `/engine/${ENGINE}.wasm`]); await s.stop()
 })

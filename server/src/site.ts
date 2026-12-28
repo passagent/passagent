@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { extname, join, relative } from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
+import { packed } from 'escrow-sdk/bytes'
 import { type Db, bytesOf } from './db.ts'
 
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.tgz': 'application/gzip', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.glb': 'model/gltf-binary' }
@@ -17,6 +18,7 @@ export function site(dir: string, db: Db, engine: { id: string; body: Buffer }) 
   const walk = (d: string) => { for (const n of readdirSync(d)) { const p = join(d, n), path = `/${relative(dir, p).split('\\').join('/')}`; if (statSync(p).isDirectory()) walk(p); else files.set(path, asset(readFileSync(p), TYPES[extname(n)] ?? 'application/octet-stream', /^\/assets\/.*-[\w-]{8}\.\w+$/.test(path))) } }
   if (existsSync(join(dir, 'index.html'))) walk(dir)
   files.set(`/engine/${engine.id}.wasm`, asset(engine.body, 'application/wasm', true))
+  files.set(`/engine/${engine.id}.json`, asset(Buffer.from(JSON.stringify(packed(engine.id, engine.body))), TYPES['.json']!, true))
   const page = files.get('/index.html') ?? null
   return {
     page, files,

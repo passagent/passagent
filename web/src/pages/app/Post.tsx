@@ -6,7 +6,8 @@ import { adapter, runCheck, useProtocolLoad, useRegistryLoad } from '../../adapt
 import type { Job, JobDraft, MintInfo, Ref } from '../../adapter/types'
 import { fromBase, toBase } from '../../lib/amount'
 import { keyOf, readFile, sizeText } from '../../lib/file'
-import { exampleOf, fillRule, inUse, isAddress, isEmpty, problems } from '../../lib/rule'
+import { problems } from '../../lib/problems'
+import { exampleOf, fillRule, inUse, isAddress, isEmpty } from '../../lib/rule'
 import { capOf, stageOf } from '../../lib/stage'
 import { textOf } from '../../lib/verdict'
 import { Go, useGo, useTitle } from '../../transition/nav'
@@ -33,7 +34,7 @@ export default function Post() {
   useEffect(() => { if (asked) put({ named: true, only: asked }) }, [asked]) // eslint-disable-line
   const type = r.jobTypes.find((t) => t.id === f.type) ?? r.jobTypes[0], t = r.templates.find((x) => x.id === type?.templateId) ?? null, caps = p?.params.maxRewards ?? [], mints = r.mints.filter((m) => m.accepted && (!caps.length || caps.some((c) => c.mint.id === m.id))), mint = mints.find((m) => m.id === f.mint) ?? mints[0], pools = r.pools.filter((x) => x.verifier === type?.verifier), state = r.verifiers.find((v) => v.id === type?.verifier)?.name === 'state', own = !!type && !type.templateId && type.encoder === 'raw'
   // `all` keeps what was typed into a field that does not count at the moment, `values` is what counts
-  const start = useMemo(() => exampleOf((type?.fields ?? []).filter((x) => x.type !== 'file')), [type]), all = useMemo<Record<string, unknown>>(() => ({ ...start, ...f.values }), [start, f.values]), fields = useMemo(() => inUse(type?.fields ?? [], all), [type, all]), values = useMemo(() => Object.fromEntries(fields.filter((x) => x.key in all).map((x) => [x.key, all[x.key]])), [fields, all]), wrongs = useMemo(() => problems(type?.fields ?? [], values), [type, values]), sound = !Object.keys(wrongs).length
+  const start = useMemo(() => exampleOf((type?.fields ?? []).filter((x) => x.type !== 'file')), [type]), all = useMemo<Record<string, unknown>>(() => ({ ...start, ...f.values }), [start, f.values]), fields = useMemo(() => inUse(type?.fields ?? [], all), [type, all]), values = useMemo(() => Object.fromEntries(fields.filter((x) => x.key in all).map((x) => [x.key, all[x.key]])), [fields, all]), wrongs = useMemo(() => problems(type?.fields ?? [], values, t, state), [type, values, t, state]), sound = !Object.keys(wrongs).length
   const stage = p && stageOf(p), [good, setGood] = useState(''), [bad, setBad] = useState(''), right = useTry(sound ? t?.id : undefined, values, good), wrong = useTry(sound ? t?.id : undefined, values, bad)
   if (stage === 'closing' || stage === 'ended') return <div className="page"><header className="page-head"><div><h1>Post a job</h1></div></header><Blank title="New jobs are closed" act={<Go to="/docs#stages" className="btn btn-soft btn-s">What happens now</Go>}>{stage === 'closing' ? 'Jobs that are open run to their end. Work that passes is still paid.' : 'Past jobs stay on the board to read.'}</Blank></div>
   if (!type || !mint) return <div className="page"><header className="page-head"><div><h1>Post a job</h1></div></header>{reg.state === 'error' ? <Failed what="The form" retry={reg.retry} /> : <div className="post-grid"><Bones n={2} h={420} /></div>}</div>

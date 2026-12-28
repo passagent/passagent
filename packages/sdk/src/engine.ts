@@ -2,7 +2,7 @@
  * The sandbox: engine.wasm, loaded by hash, and one function that runs a check in it. DESIGN.md section 8.
  * Works in Node, in a page and in a worker. In a page, run it in a worker: a slice keeps its thread busy.
  */
-import { hashOf, hex, Reader, text, unhex } from './bytes.ts'
+import { hashOf, hex, Reader, text, unhex, unpack } from './bytes.ts'
 import { digestOf, inputHash } from './hash.ts'
 import type { Hex32, U64, Verdict } from './types.ts'
 
@@ -39,12 +39,27 @@ export const reasonId = (reason: number): string => REASONS[reason] ?? `reason_$
 
 const loaded = new Map<Hex32, Promise<Engine>>()
 
-async function read(source: EngineSource): Promise<Uint8Array> {
-  if (source instanceof Uint8Array) return source
-  if (source instanceof ArrayBuffer) return new Uint8Array(source)
-  const res = await (typeof source === 'string' || source instanceof URL ? fetch(source) : source)
+async function bodyOf(answer: Response | Promise<Response>): Promise<Uint8Array> {
+  const res = await answer
   if (!res.ok) throw new Error(`the server answered ${res.status}`)
   return new Uint8Array(await res.arrayBuffer())
+}
+/** An address is asked three times. The second time for the same file packed into JSON, `<id>.json`, which filters that hold back programs let through. */
+async function read(source: EngineSource, expectedId?: Hex32): Promise<Uint8Array> {
+  if (source instanceof Uint8Array) return source
+  if (source instanceof ArrayBuffer) return new Uint8Array(source)
+  if (typeof source !== 'string' && !(source instanceof URL)) return bodyOf(source)
+  const url = String(source); let other: Uint8Array | null = null, last: unknown
+  for (let k = 0; k < 3; k++) {
+    if (k) await new Promise((r) => setTimeout(r, 300 * k))
+    try {
+      const got = await bodyOf(fetch(k === 1 ? url.replace(/\.wasm$/, '.json') : url)), bytes = (k === 1 && unpack(got)) || got
+      if (!expectedId || hashOf(bytes) === expectedId) return bytes
+      other = bytes
+    } catch (e) { last = e }
+  }
+  if (other) return other
+  throw last
 }
 
 /** Loads the engine and checks that it is the one the pool names. A second call with the same id gives the same engine. */
@@ -52,7 +67,7 @@ export function loadEngine(source: EngineSource, expectedId?: Hex32): Promise<En
   const known = expectedId && loaded.get(expectedId)
   if (known) return known
   const load = (async (): Promise<Engine> => {
-    const bytes = await read(source).catch((e: unknown) => { throw new EngineError('engine_unavailable', 'The engine could not be loaded.', { cause: e }) })
+    const bytes = await read(source, expectedId).catch((e: unknown) => { throw new EngineError('engine_unavailable', 'The engine could not be loaded.', { cause: e }) })
     const id = hashOf(bytes)
     if (expectedId && id !== expectedId) throw new EngineError('hash_mismatch', `The engine file has the hash ${id}, expected ${expectedId}.`)
     const module = await WebAssembly.compile(bytes as BufferSource).catch((e: unknown) => { throw new EngineError('engine_unavailable', 'This host cannot run the engine.', { cause: e }) })

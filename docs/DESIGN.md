@@ -681,7 +681,7 @@ e_run(check_ptr, check_len, params_ptr, params_len, artifact_ptr, artifact_len, 
 
 Result at `ptr`, packed, little endian: status u8 at 0, zero at 1, reason u16 at 2, score u64 at 4, units u64 at 12, output_len u32 at 20, digest at 24 (32 bytes), output bytes from 56. A slicing variant lets the page show progress and stop on request; the total is identical: `e_run_begin(same arguments as e_run) -> handle`, `e_run_step(handle, max_units: u64) -> i32` (0 still running, 1 finished), `e_run_result(handle) -> ptr`. `e_run_used(handle) -> u64` says how many units a run has used so far, for the progress on the page.
 
-The build must be reproducible (pinned toolchain, `--locked`, a container image), so that anyone can rebuild `engine.wasm` from source and get the same hash. The site serves it at `/engine/<engine_id>.wasm` and loads it in a worker, compares the hash of the bytes and then calls `WebAssembly.compile`, so that compiling 1.43 MB and running a check never block the page.
+The build must be reproducible (pinned toolchain, `--locked`, a container image), so that anyone can rebuild `engine.wasm` from source and get the same hash. The site serves it at `/engine/<engine_id>.wasm` and loads it in a worker, compares the hash of the bytes and then calls `WebAssembly.compile`, so that compiling 1.43 MB and running a check never block the page. Where the browser or a filter refuses the worker, or its script says nothing for five seconds, the same engine runs on the page itself in slices of a million units; the verdict is the same. The file is also there packed into JSON at `/engine/<engine_id>.json` (section 11.1).
 
 ### 8.2 Engine rules
 
@@ -874,9 +874,10 @@ Part of the API service. Storage in the same Postgres database as the index, key
 |---|---|---|
 | `PUT /api/v1/blobs` | body: raw bytes, at most 1,048,576 (the engine file is served statically instead) | `200 { "hash": "<hex>", "len": <number> }`; `413` over the limit; `429` rate limit |
 | `GET /api/v1/blobs/:hash` | | `200` raw bytes with `Content-Type: application/octet-stream`, `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`, `Cache-Control: public, max-age=31536000, immutable`; `404` |
+| `GET /api/v1/blobs/:hash?as=json` | | the same file as text: `200 { "hash": "<hex>", "len": <number>, "base64": "…" }`, `Content-Type: application/json`, no `Content-Disposition`, the same `Cache-Control`; `404` |
 | `HEAD /api/v1/blobs/:hash` | | `200` with `Content-Length`, or `404` |
 
-Rules: uploads are public and idempotent. A blob that no on-chain hash, no job metadata and no registry entry refers to after 30 minutes is deleted. A referenced blob is kept at least 90 days after its job ends. Runners do not serve files in version one; a second source is anyone who runs this server or puts a copy back. The SDK tries the API first, then the mirrors given in its own `blobMirrors` option (a list of base URLs), and verifies the hash whatever the source.
+Rules: uploads are public and idempotent. A blob that no on-chain hash, no job metadata and no registry entry refers to after 30 minutes is deleted. A referenced blob is kept at least 90 days after its job ends. Runners do not serve files in version one; a second source is anyone who runs this server or puts a copy back. The SDK tries the API first, then the mirrors given in its own `blobMirrors` option (a list of base URLs), and verifies the hash whatever the source. A source that has the file but does not get it across is asked three times: for the file, for the file packed into JSON, and for the file again. Download blockers and company filters hold back `application/octet-stream` with `attachment` and `application/wasm`, and let a page read its JSON. The engine is fetched the same way. A file that never arrived is said to be held back, one that the server does not have is said to be missing; both have the code `blob_missing`.
 
 ### 11.2 Indexer
 

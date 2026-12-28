@@ -79,26 +79,33 @@ function wrong(f: FieldSpec, v: unknown): [code: string, text: string] | null {
 export function fieldErrors(fields: FieldSpec[], values: Values, template?: TemplateInfo | null): FieldError[] {
   const errors: FieldError[] = []
   for (const f of inUse(fields, values)) { const x = wrong(f, values[f.key]); if (x) errors.push({ key: f.key, code: x[0], text: x[1] }) }
-  if (!errors.length && template) for (const [key, text] of Object.entries(RULES[template.id]?.(values) ?? {})) errors.push({ key, code: 'invalid', text })
+  if (template) for (const [key, text] of Object.entries(RULES[template.id]?.(values) ?? {})) if (!errors.some((e) => e.key === key)) errors.push({ key, code: 'invalid', text })
   return errors
 }
 
-/** The rows `formula.fit` compares with, or the sentence that says why they are no use. */
+/** The rows `formula.fit` compares with, or the sentence that says what to change. The check itself refuses the same rows, but only once the money is locked. */
 export function formulaRows(v: unknown): [input: bigint, output: bigint][] | string {
-  const raw = str(v).split(/\s+/).filter(Boolean).map((x) => /^(-?\d{1,19})=(-?\d{1,19})$/.exec(x)), bad = 'The rows are not valid'
-  if (raw.length > 64 || raw.some((r) => !r)) return bad
-  const rows = raw.map((r) => [BigInt(r![1]!), BigInt(r![2]!)] as [bigint, bigint])
-  if (rows.flat().some((x) => BigInt.asIntN(64, x) !== x) || new Set(rows.map((r) => r[0])).size < rows.length) return bad
-  return rows.length < 4 || new Set(rows.map((r) => r[1])).size < 2 ? 'The rows are too few to mean anything' : rows
+  const raw = str(v).split(/\s+/).filter(Boolean), rows: [input: bigint, output: bigint][] = [], seen = new Set<bigint>(), cut = (x: string) => x.length > 24 ? `${[...x].slice(0, 23).join('')}…` : x
+  for (const x of raw) {
+    const m = /^(-?\d+)=(-?\d+)$/.exec(x); if (!m) return `Write each row as input=output in whole numbers, like 3=6. This one is not: ${cut(x)}`
+    const [n, out] = [m[1]!, m[2]!].map((d) => (/^-?\d{1,19}$/.test(d) && BigInt.asIntN(64, BigInt(d)) === BigInt(d) ? BigInt(d) : null)) as [bigint | null, bigint | null]
+    if (n === null || out === null) return `This row has a number that is too large: ${cut(x)}`
+    if (seen.has(n)) return `The input ${n} is there twice`
+    seen.add(n); rows.push([n, out])
+  }
+  if (rows.length < 4) return `At least 4 rows are needed. There ${rows.length === 1 ? 'is' : 'are'} ${rows.length}`
+  if (rows.length > 64) return `64 rows at most. There are ${rows.length}`
+  return new Set(rows.map((r) => r[1])).size < 2 ? 'Every row has the same output. Add one with another' : rows
 }
 const isModule = (v: unknown) => v instanceof Uint8Array && hex(v.subarray(0, 8)) === '0061736d01000000'
+const whole = (v: unknown) => /^-?\d+$/.test(str(v).trim()) ? BigInt(str(v).trim()) : null
 /** What a template asks of its settings beyond their type: with other settings no work could pass. */
 const RULES: Record<string, (v: Values) => Record<string, string>> = {
   'formula.fit': (v): Record<string, string> => { const r = formulaRows(v.rows); return typeof r === 'string' ? { rows: r } : {} },
   'json.schema': (v): Record<string, string> => str(v.fields).trim().split(/\s+/).every((f) => /^.+:(text|number|integer|date|boolean)$/.test(f)) ? {} : { fields: 'Every field needs a type, like total:number' },
   'code.match-reference': (v) => ({
     ...(isModule(v.reference) ? {} : { reference: 'This is not a WebAssembly module' }), ...(isEmpty(v.generator) || isModule(v.generator) ? {} : { generator: 'This is not a WebAssembly module' }),
-    ...(BigInt(str(v.inputMin)) > BigInt(str(v.inputMax)) ? { inputMax: 'This is less than the shortest input' } : {}),
+    ...(((min, max) => min !== null && max !== null && min > max)(whole(v.inputMin), whole(v.inputMax)) ? { inputMax: 'This is less than the shortest input' } : {}),
   }),
 }
 

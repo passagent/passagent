@@ -48,6 +48,9 @@ export const unbase58 = (s: string): Uint8Array => new Uint8Array(b58Enc.encode(
 export const isAddress = (s: unknown): s is Address => { if (typeof s !== 'string' || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s)) return false; try { return unbase58(s).length === 32 } catch { return false } }
 
 export function base64(b: Uint8Array): string { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s) }
+/** A file packed into JSON, `{ "hash", "len", "base64" }`, back to its bytes. Null when it is something else. Whoever asks compares the hash. */
+export function unpack(b: Uint8Array): Uint8Array | null { try { const v = JSON.parse(text(b) ?? '') as { base64?: unknown }; return typeof v.base64 === 'string' ? unbase64(v.base64) : null } catch { return null } }
+export const packed = (hash: Hex32, b: Uint8Array) => ({ hash, len: b.length, base64: base64(b) })
 export function unbase64(s: string): Uint8Array { const t = atob(s), o = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) o[i] = t.charCodeAt(i); return o }
 
 /** Reads a packed structure from front to back. */

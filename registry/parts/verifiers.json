@@ -1,0 +1,30 @@
+[
+  {
+    "name": "state",
+    "abi": 1,
+    "version": 1,
+    "label": "On-chain condition",
+    "summary": "The chain reads one account and compares it with the value in the job.",
+    "strength": "chain",
+    "finality": "instant",
+    "immutable": true,
+    "replay": {
+      "mode": "chain",
+      "engineId": null
+    }
+  },
+  {
+    "name": "replay",
+    "abi": 1,
+    "version": 1,
+    "label": "Replayable check",
+    "summary": "A sandboxed program judges the work. Bonded runners report the result and anyone can run it again.",
+    "strength": "bonded",
+    "finality": "window",
+    "immutable": true,
+    "replay": {
+      "mode": "engine",
+      "engineId": null
+    }
+  }
+]

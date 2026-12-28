@@ -1,0 +1,19 @@
+# Only what the image needs goes in, so no settings file, key or draft can end up in it.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!LICENSE
+!web
+!packages
+!server
+!registry
+!tools/pack.ts
+**/node_modules
+**/dist
+**/dist-*
+**/test
+**/.data
+**/.env*
+**/*.pem
+**/*keypair*.json

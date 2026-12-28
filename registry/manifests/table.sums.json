@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "table.sums",
+ "version": 1,
+ "abi": "check.v1",
+ "label": "Rows add up",
+ "summary": "Reads a list of numbers or a table and checks that it adds up to a stated total.",
+ "rule": "Rows add up to {total}",
+ "covers": "Every row is a whole number, in the named column when there is one, and the rows add up to the total.",
+ "notCovered": "Whether they are the right rows.",
+ "complete": false,
+ "fuelLimit": "200000000",
+ "checkHash": "15c6a13c0978e71bc7100b3c95c6ca2600eff2177ce7f772129c441e083f0e3f",
+ "checkLen": 14115,
+ "fields": [
+  {
+   "key": "total",
+   "label": "Total the rows must reach",
+   "help": "A whole number",
+   "type": "integer",
+   "required": true,
+   "maxLen": null,
+   "min": "0",
+   "max": null,
+   "options": null,
+   "example": "1840"
+  },
+  {
+   "key": "column",
+   "label": "Column to add up",
+   "help": "Its name in the header row. Leave it empty for a plain list of numbers.",
+   "type": "text",
+   "required": false,
+   "maxLen": 64,
+   "min": null,
+   "max": null,
+   "options": null,
+   "example": "amount"
+  }
+ ],
+ "artifact": {
+  "description": "Whole numbers with line breaks or + between them. With a column named, CSV with a header row.",
+  "accept": ".csv,.txt,text/csv,text/plain",
+  "maxLen": 262144
+ },
+ "source": {
+  "repo": null,
+  "commit": null,
+  "path": "checks/table-sums",
+  "build": "node tools/build-checks.ts"
+ },
+ "samples": [
+  {
+   "label": "Four amounts",
+   "values": {
+    "total": "1840"
+   },
+   "artifactText": "420 + 615 + 130 + 675",
+   "expect": "pass"
+  },
+  {
+   "label": "One digit off",
+   "values": {
+    "total": "1840"
+   },
+   "artifactText": "420 + 616 + 130 + 675",
+   "expect": "fail"
+  },
+  {
+   "label": "A table with a column",
+   "values": {
+    "total": "1840",
+    "column": "amount"
+   },
+   "artifactText": "item,amount\ntaxi,420\nhotel,615\nmeals,130\nflights,675",
+   "expect": "pass"
+  },
+  {
+   "label": "A table, one digit off",
+   "values": {
+    "total": "1840",
+    "column": "amount"
+   },
+   "artifactText": "item,amount\ntaxi,420\nhotel,616\nmeals,130\nflights,675",
+   "expect": "fail"
+  }
+ ],
+ "vectors": [
+  {
+   "name": "Four amounts",
+   "paramsHex": "7b22746f74616c223a2231383430227d",
+   "artifactHex": "343230202b20363135202b20313330202b20363735",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 1,
+    "reason": 0,
+    "score": "1840",
+    "units": "13999",
+    "outputHash": "7fd915cee41091bca5f71f70b284567cbe12ce3b7fdbdfedff98c3ca875fb34e",
+    "digest": "59d0486fa95ef37da2260c81208d49c0bdaef1faeb3b49e40038d3d8f33f86f4"
+   }
+  },
+  {
+   "name": "One digit off",
+   "paramsHex": "7b22746f74616c223a2231383430227d",
+   "artifactHex": "343230202b20363136202b20313330202b20363735",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "1841",
+    "units": "13999",
+    "outputHash": "06e480f3af6f765d8f0e1c87ded70244bbc09e2b16fb0dda1dde305dbeac12b1",
+    "digest": "b42c3ea6c85d58ebca7f9f077a72471726d5a42547192363f1b2c26be9e64c94"
+   }
+  },
+  {
+   "name": "A table with a column",
+   "paramsHex": "7b22636f6c756d6e223a22616d6f756e74222c22746f74616c223a2231383430227d",
+   "artifactHex": "6974656d2c616d6f756e740a746178692c3432300a686f74656c2c3631350a6d65616c732c3133300a666c69676874732c363735",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 1,
+    "reason": 0,
+    "score": "1840",
+    "units": "21676",
+    "outputHash": "7fd915cee41091bca5f71f70b284567cbe12ce3b7fdbdfedff98c3ca875fb34e",
+    "digest": "19e7cf421a1e3aca9e00bf1f2a5eefdb70b9d3559ad98f4dcdb0f1fd4d24a71f"
+   }
+  },
+  {
+   "name": "A table, one digit off",
+   "paramsHex": "7b22636f6c756d6e223a22616d6f756e74222c22746f74616c223a2231383430227d",
+   "artifactHex": "6974656d2c616d6f756e740a746178692c3432300a686f74656c2c3631360a6d65616c732c3133300a666c69676874732c363735",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "1841",
+    "units": "21676",
+    "outputHash": "06e480f3af6f765d8f0e1c87ded70244bbc09e2b16fb0dda1dde305dbeac12b1",
+    "digest": "08fa8e22ec1c0c584d56aee3a1325eeb4b2ffee344358a420a3723dc28bf03a7"
+   }
+  },
+  {
+   "name": "no such column",
+   "paramsHex": "7b22636f6c756d6e223a22616d6f756e74222c22746f74616c223a2231227d",
+   "artifactHex": "6974656d2c70726963650a746178692c31",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "0",
+    "units": "14648",
+    "outputHash": "056f63617b4748d86a758b4a5fdba359bb0121c1407f16207c4382f665650fbd",
+    "digest": "ad3cc7cd7f5eac22989858008e20fe2d15afee16f3d37f07afc5c1b4af03e9d2"
+   }
+  },
+  {
+   "name": "quotes and a minus",
+   "paramsHex": "7b22636f6c756d6e223a226e65742c20455552222c22746f74616c223a2235227d",
+   "artifactHex": "226974656d222c226e65742c20455552220d0a2261202222622222222c370d0a632c202d32200d0a",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 1,
+    "reason": 0,
+    "score": "5",
+    "units": "17032",
+    "outputHash": "dc2e99e478ad0f693b27bc60b039531fef2d86b5caacfc8b78a2c0cfe78e568e",
+    "digest": "d0cab0ea8d6789bbe1172f4a32e838c684014688032a81889d532d751c03fd41"
+   }
+  }
+ ]
+}

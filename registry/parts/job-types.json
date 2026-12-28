@@ -1,0 +1,338 @@
+[
+  {
+    "id": "formula.fit",
+    "version": 1,
+    "label": "Formula",
+    "summary": "One line of arithmetic that fits every row you give.",
+    "verifier": "replay",
+    "templateId": "formula.fit",
+    "encoder": "json-canonical-v1",
+    "fields": null,
+    "defaults": {
+      "deadlineSecs": 259200,
+      "verdictTimeoutSecs": 6000,
+      "fuelLimit": "template"
+    }
+  },
+  {
+    "id": "text.localize",
+    "version": 1,
+    "label": "Translation",
+    "summary": "No placeholder lost on the way.",
+    "verifier": "replay",
+    "templateId": "text.placeholders",
+    "encoder": "json-canonical-v1",
+    "fields": null,
+    "defaults": {
+      "deadlineSecs": 259200,
+      "verdictTimeoutSecs": 6000,
+      "fuelLimit": "template"
+    }
+  },
+  {
+    "id": "ledger.reconcile",
+    "version": 1,
+    "label": "Ledger",
+    "summary": "The rows add up to the total you give.",
+    "verifier": "replay",
+    "templateId": "table.sums",
+    "encoder": "json-canonical-v1",
+    "fields": null,
+    "defaults": {
+      "deadlineSecs": 259200,
+      "verdictTimeoutSecs": 6000,
+      "fuelLimit": "template"
+    }
+  },
+  {
+    "id": "data.extract",
+    "version": 1,
+    "label": "Data",
+    "summary": "Documents become records that fit your schema.",
+    "verifier": "replay",
+    "templateId": "json.schema",
+    "encoder": "json-canonical-v1",
+    "fields": null,
+    "defaults": {
+      "deadlineSecs": 259200,
+      "verdictTimeoutSecs": 6000,
+      "fuelLimit": "template"
+    }
+  },
+  {
+    "id": "text.subtitle",
+    "version": 1,
+    "label": "Subtitles",
+    "summary": "No line too long for the screen.",
+    "verifier": "replay",
+    "templateId": "text.lines",
+    "encoder": "json-canonical-v1",
+    "fields": null,
+    "defaults": {
+      "deadlineSecs": 259200,
+      "verdictTimeoutSecs": 6000,
+      "fuelLimit": "template"
+    }
+  },
+  {
+    "id": "contacts.clean",
+    "version": 1,
+    "label": "Contacts",
+    "summary": "Every number in international form.",
+    "verifier": "replay",
+    "templateId": "list.phones",
+    "encoder": "json-canonical-v1",
+    "fields": null,
+    "defaults": {
+      "deadlineSecs": 259200,
+      "verdictTimeoutSecs": 6000,
+      "fuelLimit": "template"
+    }
+  },
+  {
+    "id": "list.merge",
+    "version": 1,
+    "label": "Lists",
+    "summary": "Sorted, with nothing in it twice.",
+    "verifier": "replay",
+    "templateId": "list.sorted",
+    "encoder": "json-canonical-v1",
+    "fields": null,
+    "defaults": {
+      "deadlineSecs": 259200,
+      "verdictTimeoutSecs": 6000,
+      "fuelLimit": "template"
+    }
+  },
+  {
+    "id": "code.optimize",
+    "version": 1,
+    "label": "Optimize",
+    "summary": "The same answers for less compute.",
+    "verifier": "replay",
+    "templateId": "code.match-reference",
+    "encoder": "json-canonical-v1",
+    "fields": null,
+    "defaults": {
+      "deadlineSecs": 259200,
+      "verdictTimeoutSecs": 6000,
+      "fuelLimit": "template"
+    }
+  },
+  {
+    "id": "chain.condition",
+    "version": 1,
+    "label": "On-chain",
+    "summary": "An account ends up in the state the job asks for. Does not cover who caused the state, or whether it lasts.",
+    "verifier": "state",
+    "templateId": null,
+    "encoder": "state-v1",
+    "fields": [
+      {
+        "key": "target",
+        "label": "Account to look at",
+        "help": "Its address",
+        "type": "address",
+        "required": true,
+        "maxLen": null,
+        "min": null,
+        "max": null,
+        "options": null,
+        "example": "EQBrS5Nnabg1sVFV5kT1jqaQqpgi963WBKezCuESjtcD"
+      },
+      {
+        "key": "mode",
+        "label": "What counts",
+        "help": "Compared in the transaction that pays",
+        "type": "select",
+        "required": true,
+        "maxLen": null,
+        "min": null,
+        "max": null,
+        "options": [
+          {
+            "value": "lamports",
+            "label": "Its SOL balance"
+          },
+          {
+            "value": "data",
+            "label": "A number in its data"
+          },
+          {
+            "value": "closed",
+            "label": "That it is closed"
+          }
+        ],
+        "example": "lamports"
+      },
+      {
+        "key": "op",
+        "label": "It has to be",
+        "help": "Compared with the value",
+        "type": "select",
+        "required": true,
+        "maxLen": null,
+        "min": null,
+        "max": null,
+        "options": [
+          {
+            "value": "ge",
+            "label": "at least"
+          },
+          {
+            "value": "le",
+            "label": "at most"
+          },
+          {
+            "value": "eq",
+            "label": "exactly"
+          },
+          {
+            "value": "ne",
+            "label": "anything but"
+          }
+        ],
+        "example": "ge",
+        "when": {
+          "key": "mode",
+          "in": [
+            "lamports",
+            "data"
+          ]
+        }
+      },
+      {
+        "key": "value",
+        "label": "Value",
+        "help": "A SOL balance counts in lamports: 1 SOL is 1000000000. For exact bytes start with 0x.",
+        "type": "text",
+        "required": true,
+        "maxLen": 100,
+        "min": null,
+        "max": null,
+        "options": null,
+        "example": "1000000000",
+        "when": {
+          "key": "mode",
+          "in": [
+            "lamports",
+            "data"
+          ]
+        }
+      },
+      {
+        "key": "owner",
+        "label": "Program that owns the account",
+        "help": "Any program when left empty",
+        "type": "address",
+        "required": false,
+        "maxLen": null,
+        "min": null,
+        "max": null,
+        "options": null,
+        "example": null,
+        "when": {
+          "key": "mode",
+          "in": [
+            "lamports",
+            "data"
+          ]
+        }
+      },
+      {
+        "key": "offset",
+        "label": "Where the number starts",
+        "help": "Byte in the account data, 0 when left empty",
+        "type": "integer",
+        "required": false,
+        "maxLen": null,
+        "min": "0",
+        "max": "4294967295",
+        "options": null,
+        "example": null,
+        "when": {
+          "key": "mode",
+          "in": [
+            "data"
+          ]
+        }
+      },
+      {
+        "key": "len",
+        "label": "Length of the number",
+        "help": "8 bytes when not set",
+        "type": "select",
+        "required": false,
+        "maxLen": null,
+        "min": null,
+        "max": null,
+        "options": [
+          {
+            "value": "1",
+            "label": "1 byte"
+          },
+          {
+            "value": "2",
+            "label": "2 bytes"
+          },
+          {
+            "value": "4",
+            "label": "4 bytes"
+          },
+          {
+            "value": "8",
+            "label": "8 bytes"
+          },
+          {
+            "value": "16",
+            "label": "16 bytes"
+          },
+          {
+            "value": "32",
+            "label": "32 bytes"
+          }
+        ],
+        "example": null,
+        "when": {
+          "key": "mode",
+          "in": [
+            "data"
+          ]
+        }
+      }
+    ],
+    "defaults": {
+      "deadlineSecs": 259200,
+      "verdictTimeoutSecs": 3600,
+      "fuelLimit": null
+    }
+  },
+  {
+    "id": "custom",
+    "version": 1,
+    "label": "Your own",
+    "summary": "A check program written by the poster. It can judge anything it can read.",
+    "verifier": "replay",
+    "templateId": null,
+    "encoder": "raw",
+    "fields": [
+      {
+        "key": "params",
+        "label": "Settings for the check",
+        "help": "Any file, 256 KB at most. The program gets it as it is.",
+        "type": "file",
+        "required": false,
+        "maxLen": 262144,
+        "min": null,
+        "max": null,
+        "options": null,
+        "example": null
+      }
+    ],
+    "defaults": {
+      "deadlineSecs": 259200,
+      "verdictTimeoutSecs": 6000,
+      "fuelLimit": "2000000000"
+    }
+  }
+]

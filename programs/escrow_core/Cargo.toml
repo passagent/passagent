@@ -1,0 +1,32 @@
+[package]
+name = "escrow_core"
+description = "Holds a reward together with a check, and pays whoever passes it"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+default = ["no-log-ix-name"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+idl-build = ["anchor-lang/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang.workspace = true
+verdict_abi = { path = "../verdict_abi" }
+
+[target.'cfg(target_os = "solana")'.dependencies]
+solana-define-syscall = "5"
+
+[lints.rust.unexpected_cfgs]
+level = "allow"
+check-cfg = ['cfg(target_os, values("solana"))']

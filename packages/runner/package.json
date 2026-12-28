@@ -1,0 +1,9 @@
+{
+  "name": "escrow-runner",
+  "private": true,
+  "license": "MIT",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": { ".": "./src/runner.ts" },
+  "dependencies": { "escrow-sdk": "0.1.0" }
+}

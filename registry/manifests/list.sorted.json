@@ -1,0 +1,120 @@
+{
+ "v": 1,
+ "id": "list.sorted",
+ "version": 1,
+ "abi": "check.v1",
+ "label": "Sorted, nothing twice",
+ "summary": "Checks the order of a list and looks for doubles.",
+ "rule": "Sorted, nothing twice, at least {min} entries",
+ "covers": "Order, doubles and the number of entries.",
+ "notCovered": "Whether an entry belongs there.",
+ "complete": false,
+ "fuelLimit": "200000000",
+ "checkHash": "f5483bc180e2fb5e4657f2da23944e7f03edbd2a109658186cf27b16d5764c8a",
+ "checkLen": 11207,
+ "fields": [
+  {
+   "key": "min",
+   "label": "Fewest entries",
+   "help": "A whole number",
+   "type": "integer",
+   "required": true,
+   "maxLen": null,
+   "min": "1",
+   "max": "1000000",
+   "options": null,
+   "example": "5"
+  }
+ ],
+ "artifact": {
+  "description": "One entry per line.",
+  "accept": ".txt,.csv,text/plain",
+  "maxLen": 262144
+ },
+ "source": {
+  "repo": null,
+  "commit": null,
+  "path": "checks/list-sorted",
+  "build": "node tools/build-checks.ts"
+ },
+ "samples": [
+  {
+   "label": "Five fruits",
+   "values": {
+    "min": "5"
+   },
+   "artifactText": "apple\nfig\npeach\npear\npears",
+   "expect": "pass"
+  },
+  {
+   "label": "One letter makes a double",
+   "values": {
+    "min": "5"
+   },
+   "artifactText": "apple\nfig\npeach\npear\npear",
+   "expect": "fail"
+  }
+ ],
+ "vectors": [
+  {
+   "name": "Five fruits",
+   "paramsHex": "7b226d696e223a2235227d",
+   "artifactHex": "6170706c650a6669670a70656163680a706561720a7065617273",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 1,
+    "reason": 0,
+    "score": "0",
+    "units": "10429",
+    "outputHash": "18cc0118f12a3b7ee9015d0ba965b053507f3b23661c7336c9a9367184b38301",
+    "digest": "cf428766bd853e1ca668907f802bed690b289f08b60745d0b4abf8bd5ca16b37"
+   }
+  },
+  {
+   "name": "One letter makes a double",
+   "paramsHex": "7b226d696e223a2235227d",
+   "artifactHex": "6170706c650a6669670a70656163680a706561720a70656172",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "0",
+    "units": "9896",
+    "outputHash": "566372f13a0b9bd5b7143c345de15318367e690c4150d1b3c511978b088869d7",
+    "digest": "15ebc46cf464c856103ecf35a5311c505da97fe8377ba31e312f24d9a3a0c9b9"
+   }
+  },
+  {
+   "name": "out of order",
+   "paramsHex": "7b226d696e223a2231227d",
+   "artifactHex": "706561720a6170706c65",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "0",
+    "units": "8972",
+    "outputHash": "1416eadcb975ce4b0f85b48a56cf944facacd96156dc830e8c486662285ebc51",
+    "digest": "72f691653eeac467acc2832f04d87c586cc2241ca184c8b6a362dd420d855e48"
+   }
+  },
+  {
+   "name": "too few",
+   "paramsHex": "7b226d696e223a2234227d",
+   "artifactHex": "610a620a63",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "0",
+    "units": "9937",
+    "outputHash": "3ec1ace9dd47a988ab35d02f7e0e9be88a408be7d10297a1a55fa3d139ad6646",
+    "digest": "b3e421bfac52651db97f83a8df37656d2a56060c61e2bdd6c344a8d808341cc0"
+   }
+  }
+ ]
+}

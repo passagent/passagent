@@ -1,0 +1,13 @@
+.private/
+.learned/
+.data/
+.env
+.env.*
+!.env.example
+node_modules/
+target/
+dist/
+*.log
+dist-preview/
+promo/brand/*-preview.png
+promo/brand/*-xmock.png

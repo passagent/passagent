@@ -1,0 +1,105 @@
+{
+ "v": 1,
+ "id": "text.lines",
+ "version": 1,
+ "abi": "check.v1",
+ "label": "Lines fit",
+ "summary": "Checks the length of every line.",
+ "rule": "No line longer than {maxLen} characters",
+ "covers": "The longest line is within the limit.",
+ "notCovered": "Timing and wording.",
+ "complete": false,
+ "fuelLimit": "200000000",
+ "checkHash": "0eea15009b324bb36810db5edba3ffb47781434a4c57a8ae2d295354b83565b2",
+ "checkLen": 11555,
+ "fields": [
+  {
+   "key": "maxLen",
+   "label": "Longest line allowed",
+   "help": "In characters",
+   "type": "integer",
+   "required": true,
+   "maxLen": null,
+   "min": "1",
+   "max": "1000000",
+   "options": null,
+   "example": "42"
+  }
+ ],
+ "artifact": {
+  "description": "Text, UTF-8.",
+  "accept": ".srt,.vtt,.txt,text/plain",
+  "maxLen": 262144
+ },
+ "source": {
+  "repo": null,
+  "commit": null,
+  "path": "checks/text-lines",
+  "build": "node tools/build-checks.ts"
+ },
+ "samples": [
+  {
+   "label": "A subtitle",
+   "values": {
+    "maxLen": "42"
+   },
+   "artifactText": "Open the board, then pick a job you can do",
+   "expect": "pass"
+  },
+  {
+   "label": "One character more",
+   "values": {
+    "maxLen": "42"
+   },
+   "artifactText": "Open the board, then pick a job you can do.",
+   "expect": "fail"
+  }
+ ],
+ "vectors": [
+  {
+   "name": "A subtitle",
+   "paramsHex": "7b226d61784c656e223a223432227d",
+   "artifactHex": "4f70656e2074686520626f6172642c207468656e207069636b2061206a6f6220796f752063616e20646f",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 1,
+    "reason": 0,
+    "score": "42",
+    "units": "10860",
+    "outputHash": "d4060e5d56c46e7376104386c3dfb1a223df5085755678fbefefaca25ec3f7b7",
+    "digest": "48bcee06b8b0276d80c29466393082e590c27771edf5a15ced3a8feece7686c2"
+   }
+  },
+  {
+   "name": "One character more",
+   "paramsHex": "7b226d61784c656e223a223432227d",
+   "artifactHex": "4f70656e2074686520626f6172642c207468656e207069636b2061206a6f6220796f752063616e20646f2e",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "43",
+    "units": "12288",
+    "outputHash": "2599c842e99e66acfdc32ae4a5c45a58735226d0d8df41b6075196e0ed1564d7",
+    "digest": "56ef23e81a5c7fdbd0e66c5896d0b690f409aa1b595ce960f17e36b997ca7421"
+   }
+  },
+  {
+   "name": "characters, not bytes",
+   "paramsHex": "7b226d61784c656e223a2234227d",
+   "artifactHex": "c3a9c3a96e0a0a2020e697a5e69cace8aa9e200d0af09f9982f09f9982f09f9982f09f9982",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 1,
+    "reason": 0,
+    "score": "4",
+    "units": "14867",
+    "outputHash": "1d36bfeaea80d93e10430c6fa5e1250df97c7fb704a3e6280efcbbf16fc7e563",
+    "digest": "6cb56f1d75ff7214e2bf0afa8851768842d9ec6cd9f9d9f998b275f0d12d987b"
+   }
+  }
+ ]
+}

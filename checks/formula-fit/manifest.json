@@ -1,0 +1,82 @@
+{
+  "v": 1,
+  "id": "formula.fit",
+  "version": 1,
+  "abi": "check.v1",
+  "label": "Formula fits",
+  "summary": "Checks one line of arithmetic against the rows it has to give.",
+  "rule": "Fits every row in {maxLen} characters or fewer: {rows}",
+  "covers": "The formula gives the listed output for every row, and it is short enough.",
+  "notCovered": "Inputs that are not in the rows.",
+  "complete": true,
+  "fuelLimit": "200000000",
+  "fields": [
+    {
+      "key": "rows",
+      "label": "Rows the formula has to fit",
+      "help": "input=output, with spaces between the rows. Four rows or more.",
+      "type": "text",
+      "required": true,
+      "maxLen": 2700,
+      "min": null,
+      "max": null,
+      "options": null,
+      "example": "1=1 2=3 3=6 4=10 100=5050"
+    },
+    {
+      "key": "maxLen",
+      "label": "Longest formula allowed",
+      "help": "In characters, spaces not counted",
+      "type": "integer",
+      "required": true,
+      "maxLen": null,
+      "min": "1",
+      "max": "120",
+      "options": null,
+      "example": "24"
+    }
+  ],
+  "artifact": {
+    "description": "One line of whole number arithmetic in n, with + - * / % and parentheses.",
+    "accept": ".txt,text/plain",
+    "maxLen": 4096
+  },
+  "samples": [
+    {
+      "label": "The running total",
+      "values": {
+        "rows": "1=1 2=3 3=6 4=10 100=5050",
+        "maxLen": "24"
+      },
+      "artifactText": "n * (n + 1) / 2",
+      "expect": "pass"
+    },
+    {
+      "label": "One sign off",
+      "values": {
+        "rows": "1=1 2=3 3=6 4=10 100=5050",
+        "maxLen": "24"
+      },
+      "artifactText": "n * (n - 1) / 2",
+      "expect": "fail"
+    }
+  ],
+  "vectors": [
+    {
+      "name": "division by zero",
+      "values": {
+        "rows": "3=1 4=2 5=3 6=4",
+        "maxLen": "24"
+      },
+      "artifactText": "10 / (n - 3)"
+    },
+    {
+      "name": "overflow",
+      "values": {
+        "rows": "1=1 2=3 3=6 4=10 100=5050",
+        "maxLen": "40"
+      },
+      "artifactText": "n*n*n*n*n*n*n*n*n*n*n"
+    }
+  ]
+}

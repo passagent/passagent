@@ -1,0 +1,66 @@
+{
+  "v": 1,
+  "id": "json.schema",
+  "version": 1,
+  "abi": "check.v1",
+  "label": "Fits the schema",
+  "summary": "Checks one JSON record against the fields it should have.",
+  "rule": "Fits the schema: {fields}",
+  "covers": "Every field is there and has the right type.",
+  "notCovered": "Whether the values match the document.",
+  "complete": false,
+  "fuelLimit": "200000000",
+  "fields": [
+    {
+      "key": "fields",
+      "label": "Fields and their types",
+      "help": "text, number, integer, date or boolean, as name:type",
+      "type": "text",
+      "required": true,
+      "maxLen": 1000,
+      "min": null,
+      "max": null,
+      "options": null,
+      "example": "id:text due:date total:number"
+    }
+  ],
+  "artifact": {
+    "description": "One JSON object.",
+    "accept": ".json,application/json",
+    "maxLen": 262144
+  },
+  "samples": [
+    {
+      "label": "An invoice",
+      "values": {
+        "fields": "id:text due:date total:number"
+      },
+      "artifactText": "{\"id\":\"A-91\",\"due\":\"2026-03-31\",\"total\":1840}",
+      "expect": "pass"
+    },
+    {
+      "label": "A date without its zero",
+      "values": {
+        "fields": "id:text due:date total:number"
+      },
+      "artifactText": "{\"id\":\"A-91\",\"due\":\"2026-3-31\",\"total\":1840}",
+      "expect": "fail"
+    }
+  ],
+  "vectors": [
+    {
+      "name": "a key twice",
+      "values": {
+        "fields": "id:text"
+      },
+      "artifactText": "{\"id\":\"a\",\"i\\u0064\":\"b\"}"
+    },
+    {
+      "name": "not JSON",
+      "values": {
+        "fields": "id:text"
+      },
+      "artifactText": "{\"id\":\"a\",}"
+    }
+  ]
+}

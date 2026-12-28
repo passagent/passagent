@@ -1,0 +1,59 @@
+{
+  "v": 1,
+  "id": "text.placeholders",
+  "version": 1,
+  "abi": "check.v1",
+  "label": "Placeholders kept",
+  "summary": "Checks that a translation keeps every placeholder.",
+  "rule": "Every placeholder survives: {placeholders}",
+  "covers": "Each placeholder is there, and no new one appeared.",
+  "notCovered": "Whether the wording is good.",
+  "complete": false,
+  "fuelLimit": "200000000",
+  "fields": [
+    {
+      "key": "placeholders",
+      "label": "Placeholders that must survive",
+      "help": "Separate them with spaces",
+      "type": "text",
+      "required": true,
+      "maxLen": 1000,
+      "min": null,
+      "max": null,
+      "options": null,
+      "example": "{name} {count}"
+    }
+  ],
+  "artifact": {
+    "description": "Text, UTF-8.",
+    "accept": ".txt,.json,text/plain",
+    "maxLen": 262144
+  },
+  "samples": [
+    {
+      "label": "A French line",
+      "values": {
+        "placeholders": "{name} {count}"
+      },
+      "artifactText": "Bonjour {name}, il reste {count} places",
+      "expect": "pass"
+    },
+    {
+      "label": "One letter in a name",
+      "values": {
+        "placeholders": "{name} {count}"
+      },
+      "artifactText": "Bonjour {nome}, il reste {count} places",
+      "expect": "fail"
+    }
+  ],
+  "vectors": [
+    {
+      "name": "a new placeholder",
+      "values": {
+        "placeholders": "{name} {count}"
+      },
+      "artifactText": "{name}, {count}, {user}"
+    }
+  ]
+}

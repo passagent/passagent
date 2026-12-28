@@ -1,0 +1,22 @@
+[package]
+name = "guests"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# Programs to try `code.match-reference` with. Each is a module with memory, `alloc` and `run`, and no imports.
+[[example]]
+name = "reference"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "cheaper"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "wrong"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "generator"
+crate-type = ["cdylib"]

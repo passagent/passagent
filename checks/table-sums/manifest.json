@@ -1,0 +1,98 @@
+{
+  "v": 1,
+  "id": "table.sums",
+  "version": 1,
+  "abi": "check.v1",
+  "label": "Rows add up",
+  "summary": "Reads a list of numbers or a table and checks that it adds up to a stated total.",
+  "rule": "Rows add up to {total}",
+  "covers": "Every row is a whole number, in the named column when there is one, and the rows add up to the total.",
+  "notCovered": "Whether they are the right rows.",
+  "complete": false,
+  "fuelLimit": "200000000",
+  "fields": [
+    {
+      "key": "total",
+      "label": "Total the rows must reach",
+      "help": "A whole number",
+      "type": "integer",
+      "required": true,
+      "maxLen": null,
+      "min": "0",
+      "max": null,
+      "options": null,
+      "example": "1840"
+    },
+    {
+      "key": "column",
+      "label": "Column to add up",
+      "help": "Its name in the header row. Leave it empty for a plain list of numbers.",
+      "type": "text",
+      "required": false,
+      "maxLen": 64,
+      "min": null,
+      "max": null,
+      "options": null,
+      "example": "amount"
+    }
+  ],
+  "artifact": {
+    "description": "Whole numbers with line breaks or + between them. With a column named, CSV with a header row.",
+    "accept": ".csv,.txt,text/csv,text/plain",
+    "maxLen": 262144
+  },
+  "samples": [
+    {
+      "label": "Four amounts",
+      "values": {
+        "total": "1840"
+      },
+      "artifactText": "420 + 615 + 130 + 675",
+      "expect": "pass"
+    },
+    {
+      "label": "One digit off",
+      "values": {
+        "total": "1840"
+      },
+      "artifactText": "420 + 616 + 130 + 675",
+      "expect": "fail"
+    },
+    {
+      "label": "A table with a column",
+      "values": {
+        "total": "1840",
+        "column": "amount"
+      },
+      "artifactText": "item,amount\ntaxi,420\nhotel,615\nmeals,130\nflights,675",
+      "expect": "pass"
+    },
+    {
+      "label": "A table, one digit off",
+      "values": {
+        "total": "1840",
+        "column": "amount"
+      },
+      "artifactText": "item,amount\ntaxi,420\nhotel,616\nmeals,130\nflights,675",
+      "expect": "fail"
+    }
+  ],
+  "vectors": [
+    {
+      "name": "no such column",
+      "values": {
+        "total": "1",
+        "column": "amount"
+      },
+      "artifactText": "item,price\ntaxi,1"
+    },
+    {
+      "name": "quotes and a minus",
+      "values": {
+        "total": "5",
+        "column": "net, EUR"
+      },
+      "artifactText": "\"item\",\"net, EUR\"\r\n\"a \"\"b\"\"\",7\r\nc, -2 \r\n"
+    }
+  ]
+}

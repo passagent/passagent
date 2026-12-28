@@ -1,0 +1,31 @@
+{
+  "name": "jobs-workspace",
+  "private": true,
+  "license": "MIT",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.11"
+  },
+  "workspaces": [
+    "web",
+    "packages/*",
+    "server"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && npm run typecheck -w web",
+    "build": "npm run build -w web && node tools/pack.ts",
+    "pack": "node tools/pack.ts",
+    "start": "node --env-file-if-exists=.env.local server/src/main.ts",
+    "test": "node --test --test-concurrency=8 \"packages/*/test/*.test.ts\" \"programs/test/*.test.ts\" \"server/test/*.test.ts\"",
+    "test:chain": "node --test \"e2e/*.test.ts\"",
+    "chain": "node --env-file-if-exists=.env.local tools/chain.ts",
+    "local": "node tools/local.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "litesvm": "^1.6.5",
+    "railway": "^3.26.0",
+    "typescript": "^7.1.2"
+  }
+}

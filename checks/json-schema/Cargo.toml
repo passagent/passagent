@@ -1,0 +1,11 @@
+[package]
+name = "json-schema"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+common.workspace = true

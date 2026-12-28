@@ -1,0 +1,26 @@
+[
+  {
+    "id": "11111111111111111111111111111111",
+    "symbol": "SOL",
+    "name": "Solana",
+    "decimals": 9,
+    "program": "native",
+    "listed": true,
+    "extensions": [],
+    "accepted": true,
+    "refusedBecause": null,
+    "canFreeze": false
+  },
+  {
+    "id": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "decimals": 6,
+    "program": "token",
+    "listed": true,
+    "extensions": [],
+    "accepted": true,
+    "refusedBecause": null,
+    "canFreeze": true
+  }
+]

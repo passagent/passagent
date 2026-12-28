@@ -1,0 +1,28 @@
+html.door body { background: var(--pink); }
+.doors { position: fixed; inset: 0; z-index: 90; perspective: 1700px; overflow: hidden; contain: strict; }
+.doors[data-mode='waiting'] { cursor: pointer; }
+.door-light { position: absolute; inset: 0; background: radial-gradient(60vmax 80vmax at 50% 52%, #fff6e2 0%, #ffe9c6 34%, #f3c79a 62%, #7a4d3c 100%); }
+.leaf { position: absolute; top: 0; bottom: 0; width: calc(50% + .5px); transform-style: preserve-3d; will-change: transform; color: #141312; }
+.leaf-l { left: 0; transform-origin: 0 50%; }
+.leaf-r { right: 0; transform-origin: 100% 50%; }
+.doors[data-mode='closing'] .leaf-l { transform: rotateY(-104deg); }
+.doors[data-mode='closing'] .leaf-r { transform: rotateY(104deg); }
+.leaf-face { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, #ff94c7 0%, #ff86be 38%, #f877b1 100%); }
+.leaf-l .leaf-face { box-shadow: inset -1px 0 0 rgba(90, 14, 48, .55), inset -14px 0 26px -16px rgba(120, 20, 66, .5); }
+.leaf-r .leaf-face { box-shadow: inset 1px 0 0 rgba(255, 214, 234, .8), inset 14px 0 26px -18px rgba(120, 20, 66, .35); }
+/* a raised frame around the leaf, lit from above */
+.leaf-panel { position: absolute; inset: clamp(16px, 2.6vw, 40px); border-radius: 22px; box-shadow: 0 2px 0 rgba(255, 222, 238, .9), 0 -2px 0 rgba(170, 38, 100, .34), -1px 0 0 rgba(170, 38, 100, .28), 1px 0 0 rgba(255, 222, 238, .5), inset 0 14px 30px -18px rgba(150, 26, 84, .55), inset 0 -10px 26px -18px rgba(255, 240, 247, .9); }
+.leaf-l .leaf-panel { right: 0; border-radius: 22px 0 0 22px; clip-path: inset(-4px 1px -4px -4px); }
+.leaf-r .leaf-panel { left: 0; border-radius: 0 22px 22px 0; clip-path: inset(-4px -4px -4px 1px); }
+.door-bell { position: absolute; top: 50%; width: min(56vw, 58vh, 540px); transform: translate(-50%, -54%); }
+.leaf-l .door-bell { left: 100%; }
+.leaf-r .door-bell { left: 0; }
+.leaf-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #4a0d2b, #2a0818); opacity: 0; }
+.leaf-edge { position: absolute; top: 0; bottom: 0; width: 34px; background: linear-gradient(90deg, #b8467f, #8d2c5c); }
+.leaf-l .leaf-edge { left: 100%; transform-origin: 0 50%; transform: rotateY(90deg); }
+.leaf-r .leaf-edge { right: 100%; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.door-ring { position: absolute; left: 50%; top: 50%; width: 130vmax; height: 130vmax; transform: translate(-50%, -50%) scale(.1); opacity: 0; pointer-events: none; }
+.door-ring circle { fill: none; stroke: #141312; stroke-width: 5; vector-effect: non-scaling-stroke; }
+.door-hint { position: absolute; left: 50%; bottom: clamp(56px, 9vh, 96px); transform: translateX(-50%); border: 0; background: #141312; color: #ffe4f1; font: 600 16px/1 var(--sans); padding: 15px 24px; border-radius: 999px; cursor: pointer; animation: hint-in .5s .25s var(--ease) both; }
+.door-hint:focus-visible { outline: 2px solid #141312; outline-offset: 4px; }
+@keyframes hint-in { from { opacity: 0; translate: 0 10px; } }

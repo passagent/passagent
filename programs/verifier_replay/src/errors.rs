@@ -1,0 +1,35 @@
+use anchor_lang::prelude::*;
+
+/// The order is part of the interface: packages/sdk/src/errors.ts counts along.
+#[error_code]
+pub enum ReplayError {
+    InvalidPool,
+    JobNotOpen,
+    TimeoutTooShort,
+    AttestationMismatch,
+    PoolMismatch,
+    BondTooLow,
+    MintNotAccepted,
+    NotRevealed,
+    AlreadyProposed,
+    DigestMismatch,
+    FuelOverLimit,
+    GraceNotOver,
+    SameVerdict,
+    SelfChallenge,
+    ChallengeWindowClosed,
+    AlreadyChallenged,
+    VoteWindowClosed,
+    VoteWindowOpen,
+    AlreadyVoted,
+    PartyCannotVote,
+    NotResolved,
+    VotesUnsettled,
+    InvalidClaim,
+    ChallengeWindowOpen,
+    WrongState,
+    BondLocked,
+    UnbondNotReady,
+    Closed,
+    NotClosed,
+}

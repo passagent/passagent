@@ -1,0 +1,151 @@
+{
+ "v": 1,
+ "id": "list.phones",
+ "version": 1,
+ "abi": "check.v1",
+ "label": "Numbers in form",
+ "summary": "Checks a list of phone numbers.",
+ "rule": "Every number is in international form, {rows} rows",
+ "covers": "Every row starts with a plus sign and a country code, and the row count is right.",
+ "notCovered": "Whether somebody answers.",
+ "complete": false,
+ "fuelLimit": "200000000",
+ "checkHash": "a2f11c48e29f2a3fc5f42811583741ef49e812f8bf22e779d6194d104e91265e",
+ "checkLen": 10953,
+ "fields": [
+  {
+   "key": "rows",
+   "label": "Rows expected",
+   "help": "A whole number",
+   "type": "integer",
+   "required": true,
+   "maxLen": null,
+   "min": "1",
+   "max": "1000000",
+   "options": null,
+   "example": "3"
+  }
+ ],
+ "artifact": {
+  "description": "One number per line.",
+  "accept": ".txt,.csv,text/plain",
+  "maxLen": 262144
+ },
+ "source": {
+  "repo": null,
+  "commit": null,
+  "path": "checks/list-phones",
+  "build": "node tools/build-checks.ts"
+ },
+ "samples": [
+  {
+   "label": "One number",
+   "values": {
+    "rows": "1"
+   },
+   "artifactText": "+442079460018",
+   "expect": "pass"
+  },
+  {
+   "label": "Without its plus sign",
+   "values": {
+    "rows": "1"
+   },
+   "artifactText": "442079460018",
+   "expect": "fail"
+  },
+  {
+   "label": "Three numbers",
+   "values": {
+    "rows": "3"
+   },
+   "artifactText": "+442079460018\n+12025550143\n+33142685300",
+   "expect": "pass"
+  },
+  {
+   "label": "One without its plus sign",
+   "values": {
+    "rows": "3"
+   },
+   "artifactText": "+442079460018\n12025550143\n+33142685300",
+   "expect": "fail"
+  }
+ ],
+ "vectors": [
+  {
+   "name": "One number",
+   "paramsHex": "7b22726f7773223a2231227d",
+   "artifactHex": "2b343432303739343630303138",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 1,
+    "reason": 0,
+    "score": "0",
+    "units": "8294",
+    "outputHash": "ac2b601fbfe144aaeab399bddbfb49d9d18d7b6a9999e9708dc00feae2f95f33",
+    "digest": "f3dfa6398ad5b4b45c23d96c75e8c5993ccfa7f6489468073ed064db9ff39f68"
+   }
+  },
+  {
+   "name": "Without its plus sign",
+   "paramsHex": "7b22726f7773223a2231227d",
+   "artifactHex": "343432303739343630303138",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "0",
+    "units": "11904",
+    "outputHash": "d9ec716b35afc5aac55eab9e318c0645029cfd4b5d30387906edc36cab0dddeb",
+    "digest": "330ece4481fa876ca3c08f3470b156fc600473285e5f378e8c2bde950e25ec26"
+   }
+  },
+  {
+   "name": "Three numbers",
+   "paramsHex": "7b22726f7773223a2233227d",
+   "artifactHex": "2b3434323037393436303031380a2b31323032353535303134330a2b3333313432363835333030",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 1,
+    "reason": 0,
+    "score": "0",
+    "units": "9956",
+    "outputHash": "daddad69c54b5cd004c2e037b47eaab1f668212d8bf4c8f104cccc75eefa27ee",
+    "digest": "d5f0518772e601ed0bbb2360cca1ee9fd9cb332f34a579ee2191e08911b4398a"
+   }
+  },
+  {
+   "name": "One without its plus sign",
+   "paramsHex": "7b22726f7773223a2233227d",
+   "artifactHex": "2b3434323037393436303031380a31323032353535303134330a2b3333313432363835333030",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "0",
+    "units": "12712",
+    "outputHash": "c1e2596099e4192ba33fd8268d1682642dfbd5bc17e0d4d8d910a73c3950cc8f",
+    "digest": "fb10bd8b23a5a769255688a5af8dfaced84ff050996ca49d5005397fbf99906e"
+   }
+  },
+  {
+   "name": "a row short",
+   "paramsHex": "7b22726f7773223a2233227d",
+   "artifactHex": "2b3434323037393436303031380a2b3132303235353530313433",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "0",
+    "units": "11367",
+    "outputHash": "85c4485cfccb88828816639e40d814d23b94fdaab2470b463191a36598061cbf",
+    "digest": "f155f4c209f4ded5eb914c4b3c636c118426437d7e2634bd70707a28cfa96d50"
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+[package]
+name = "verdict_abi"
+description = "What the escrow and its verifiers have in common: the question, the answer, the hashed messages and the rule for tokens"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["lib"]
+
+[dependencies]
+anchor-lang.workspace = true
+solana-sha256-hasher.workspace = true
+
+
+[lints.rust.unexpected_cfgs]
+level = "allow"
+check-cfg = ['cfg(target_os, values("solana"))']

@@ -1,0 +1,9 @@
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(shared-figure) { animation-duration: .48s; animation-timing-function: var(--ease); z-index: 3; }
+html[data-nav='ring']::view-transition-old(root) { animation: nav-sink .48s var(--ease) both; }
+html[data-nav='ring']::view-transition-new(root) { animation: nav-ring .48s cubic-bezier(.4, 0, .15, 1) both; }
+html[data-nav='back']::view-transition-old(root) { z-index: 2; animation: nav-ring .42s cubic-bezier(.4, 0, .2, 1) reverse both; }
+html[data-nav='back']::view-transition-new(root) { z-index: 1; animation: nav-sink .42s var(--ease) reverse both; }
+@keyframes nav-ring { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(var(--r) at var(--x) var(--y)); } }
+@keyframes nav-sink { to { transform: scale(.985); filter: brightness(.55); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

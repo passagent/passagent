@@ -1,0 +1,59 @@
+{
+  "v": 1,
+  "id": "text.lines",
+  "version": 1,
+  "abi": "check.v1",
+  "label": "Lines fit",
+  "summary": "Checks the length of every line.",
+  "rule": "No line longer than {maxLen} characters",
+  "covers": "The longest line is within the limit.",
+  "notCovered": "Timing and wording.",
+  "complete": false,
+  "fuelLimit": "200000000",
+  "fields": [
+    {
+      "key": "maxLen",
+      "label": "Longest line allowed",
+      "help": "In characters",
+      "type": "integer",
+      "required": true,
+      "maxLen": null,
+      "min": "1",
+      "max": "1000000",
+      "options": null,
+      "example": "42"
+    }
+  ],
+  "artifact": {
+    "description": "Text, UTF-8.",
+    "accept": ".srt,.vtt,.txt,text/plain",
+    "maxLen": 262144
+  },
+  "samples": [
+    {
+      "label": "A subtitle",
+      "values": {
+        "maxLen": "42"
+      },
+      "artifactText": "Open the board, then pick a job you can do",
+      "expect": "pass"
+    },
+    {
+      "label": "One character more",
+      "values": {
+        "maxLen": "42"
+      },
+      "artifactText": "Open the board, then pick a job you can do.",
+      "expect": "fail"
+    }
+  ],
+  "vectors": [
+    {
+      "name": "characters, not bytes",
+      "values": {
+        "maxLen": "4"
+      },
+      "artifactText": "één\n\n  日本語 \r\n🙂🙂🙂🙂"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "escrow-sdk",
+  "private": true,
+  "license": "MIT",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
+  "dependencies": { "@noble/hashes": "2.5.1", "@solana/kit": "8.7.0" }
+}

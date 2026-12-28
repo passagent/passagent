@@ -1,0 +1,105 @@
+{
+ "v": 1,
+ "id": "text.placeholders",
+ "version": 1,
+ "abi": "check.v1",
+ "label": "Placeholders kept",
+ "summary": "Checks that a translation keeps every placeholder.",
+ "rule": "Every placeholder survives: {placeholders}",
+ "covers": "Each placeholder is there, and no new one appeared.",
+ "notCovered": "Whether the wording is good.",
+ "complete": false,
+ "fuelLimit": "200000000",
+ "checkHash": "9137b8bf2ef98ddef6a30e0c1054ddd725d6cfc3212c89119406e305f0b7c615",
+ "checkLen": 12741,
+ "fields": [
+  {
+   "key": "placeholders",
+   "label": "Placeholders that must survive",
+   "help": "Separate them with spaces",
+   "type": "text",
+   "required": true,
+   "maxLen": 1000,
+   "min": null,
+   "max": null,
+   "options": null,
+   "example": "{name} {count}"
+  }
+ ],
+ "artifact": {
+  "description": "Text, UTF-8.",
+  "accept": ".txt,.json,text/plain",
+  "maxLen": 262144
+ },
+ "source": {
+  "repo": null,
+  "commit": null,
+  "path": "checks/text-placeholders",
+  "build": "node tools/build-checks.ts"
+ },
+ "samples": [
+  {
+   "label": "A French line",
+   "values": {
+    "placeholders": "{name} {count}"
+   },
+   "artifactText": "Bonjour {name}, il reste {count} places",
+   "expect": "pass"
+  },
+  {
+   "label": "One letter in a name",
+   "values": {
+    "placeholders": "{name} {count}"
+   },
+   "artifactText": "Bonjour {nome}, il reste {count} places",
+   "expect": "fail"
+  }
+ ],
+ "vectors": [
+  {
+   "name": "A French line",
+   "paramsHex": "7b22706c616365686f6c64657273223a227b6e616d657d207b636f756e747d227d",
+   "artifactHex": "426f6e6a6f7572207b6e616d657d2c20696c207265737465207b636f756e747d20706c61636573",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 1,
+    "reason": 0,
+    "score": "0",
+    "units": "230577",
+    "outputHash": "b9ecfb6692e0f0dc7f0925267b2a995ad3b5e29456acf99b0ad0c2f40ef0f831",
+    "digest": "32a78cb08ed90e022ebccbf9bb7293bd8ba389c04963b86b8fd311d3f4a03057"
+   }
+  },
+  {
+   "name": "One letter in a name",
+   "paramsHex": "7b22706c616365686f6c64657273223a227b6e616d657d207b636f756e747d227d",
+   "artifactHex": "426f6e6a6f7572207b6e6f6d657d2c20696c207265737465207b636f756e747d20706c61636573",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "0",
+    "units": "225342",
+    "outputHash": "afd6c93c1a225a48f71fe7f0333761888abc4c2ce6e1ef9c1bf5c41f4d2b59ba",
+    "digest": "88690cb96c3752ff2d886d0f55e0606acc3a4102e6a4de24c426cc1a6ee6cc6f"
+   }
+  },
+  {
+   "name": "a new placeholder",
+   "paramsHex": "7b22706c616365686f6c64657273223a227b6e616d657d207b636f756e747d227d",
+   "artifactHex": "7b6e616d657d2c207b636f756e747d2c207b757365727d",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "0",
+    "units": "231295",
+    "outputHash": "a83ba100b4d2193faf08375e933c651524da090e854bbda81f28947a6e31adea",
+    "digest": "806b94fa77a135a02d4fed3378c5f69c3cb429a4f44128105d31da7106ef27ca"
+   }
+  }
+ ]
+}

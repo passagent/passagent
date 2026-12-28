@@ -1,0 +1,9 @@
+{
+  "name": "escrow-cli",
+  "private": true,
+  "license": "MIT",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": { "escrow-cli": "./src/main.ts" },
+  "dependencies": { "commander": "15.1.0", "escrow-runner": "0.1.0", "escrow-sdk": "0.1.0" }
+}

@@ -1,0 +1,75 @@
+{
+  "v": 1,
+  "id": "list.phones",
+  "version": 1,
+  "abi": "check.v1",
+  "label": "Numbers in form",
+  "summary": "Checks a list of phone numbers.",
+  "rule": "Every number is in international form, {rows} rows",
+  "covers": "Every row starts with a plus sign and a country code, and the row count is right.",
+  "notCovered": "Whether somebody answers.",
+  "complete": false,
+  "fuelLimit": "200000000",
+  "fields": [
+    {
+      "key": "rows",
+      "label": "Rows expected",
+      "help": "A whole number",
+      "type": "integer",
+      "required": true,
+      "maxLen": null,
+      "min": "1",
+      "max": "1000000",
+      "options": null,
+      "example": "3"
+    }
+  ],
+  "artifact": {
+    "description": "One number per line.",
+    "accept": ".txt,.csv,text/plain",
+    "maxLen": 262144
+  },
+  "samples": [
+    {
+      "label": "One number",
+      "values": {
+        "rows": "1"
+      },
+      "artifactText": "+442079460018",
+      "expect": "pass"
+    },
+    {
+      "label": "Without its plus sign",
+      "values": {
+        "rows": "1"
+      },
+      "artifactText": "442079460018",
+      "expect": "fail"
+    },
+    {
+      "label": "Three numbers",
+      "values": {
+        "rows": "3"
+      },
+      "artifactText": "+442079460018\n+12025550143\n+33142685300",
+      "expect": "pass"
+    },
+    {
+      "label": "One without its plus sign",
+      "values": {
+        "rows": "3"
+      },
+      "artifactText": "+442079460018\n12025550143\n+33142685300",
+      "expect": "fail"
+    }
+  ],
+  "vectors": [
+    {
+      "name": "a row short",
+      "values": {
+        "rows": "3"
+      },
+      "artifactText": "+442079460018\n+12025550143"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+use anchor_lang::prelude::*;
+
+/// The order is part of the interface: packages/sdk/src/errors.ts counts along.
+#[error_code]
+pub enum CoreError {
+    InvalidAmount,
+    InvalidDeadline,
+    InvalidTimeout,
+    DepositTooSmall,
+    CheckDataTooLong,
+    VerifierNotProgram,
+    VerifierNotImmutable,
+    MintNotAccepted,
+    JobNotOpen,
+    DeadlinePassed,
+    WorkerNotAllowed,
+    DeadlineNotReached,
+    LiveSubmissions,
+    RevealTooEarly,
+    RevealWindowClosed,
+    SeedUnavailable,
+    ArtifactTooLarge,
+    CommitmentMismatch,
+    NotCommitted,
+    NotRevealed,
+    SubmissionMismatch,
+    NotHead,
+    NotAbandoned,
+    VerdictPending,
+    VerifierMismatch,
+    BadVerdict,
+    PayeeMismatch,
+    NotExpired,
+    NotTerminal,
+    Unauthorized,
+    Closed,
+}

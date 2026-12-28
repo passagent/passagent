@@ -1,0 +1,13 @@
+{
+  "name": "escrow-server",
+  "private": true,
+  "license": "MIT",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=../.env.local src/main.ts",
+    "test": "node --test --test-concurrency=4 \"test/*.test.ts\""
+  },
+  "dependencies": { "@electric-sql/pglite": "0.6.4", "escrow-sdk": "0.1.0", "pg": "8.23.1" },
+  "devDependencies": { "@types/pg": "8.23.1" }
+}

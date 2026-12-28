@@ -1,0 +1,9 @@
+{
+  "name": "escrow-mcp",
+  "private": true,
+  "license": "MIT",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": { "escrow-mcp": "./src/main.ts" },
+  "dependencies": { "@modelcontextprotocol/server": "2.6.0", "escrow-sdk": "0.1.0", "zod": "4.6.7" }
+}

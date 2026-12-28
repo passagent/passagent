@@ -1,0 +1,154 @@
+{
+  "v": 1,
+  "id": "code.match-reference",
+  "version": 1,
+  "abi": "check.v1",
+  "label": "Same answers, less compute",
+  "summary": "Compares a program with a reference on inputs it has never seen, and counts the compute both use.",
+  "rule": "Returns what the reference returns on {cases} generated inputs, with at most {maxFuelPercent}% of its fuel",
+  "covers": "Every generated input gives the same output as the reference, and the program uses less compute.",
+  "notCovered": "Inputs the generator never makes.",
+  "complete": true,
+  "fuelLimit": "2000000000",
+  "fields": [
+    {
+      "key": "reference",
+      "label": "Reference program",
+      "help": "A .wasm file that gives the right answers, 146 KB at most",
+      "type": "file",
+      "required": true,
+      "maxLen": 150000,
+      "min": null,
+      "max": null,
+      "options": null,
+      "example": null
+    },
+    {
+      "key": "cases",
+      "label": "Inputs to try",
+      "help": "Made from a seed nobody knows before the work is in",
+      "type": "integer",
+      "required": true,
+      "maxLen": null,
+      "min": "1",
+      "max": "10000",
+      "options": null,
+      "example": "200"
+    },
+    {
+      "key": "maxFuelPercent",
+      "label": "Most compute allowed",
+      "help": "In percent of what the reference uses. The reference itself uses 100.",
+      "type": "integer",
+      "required": true,
+      "maxLen": null,
+      "min": "1",
+      "max": "99",
+      "options": null,
+      "example": "80"
+    },
+    {
+      "key": "inputMin",
+      "label": "Shortest input",
+      "help": "In bytes",
+      "type": "integer",
+      "required": true,
+      "maxLen": null,
+      "min": "0",
+      "max": "65536",
+      "options": null,
+      "example": "1"
+    },
+    {
+      "key": "inputMax",
+      "label": "Longest input",
+      "help": "In bytes",
+      "type": "integer",
+      "required": true,
+      "maxLen": null,
+      "min": "0",
+      "max": "65536",
+      "options": null,
+      "example": "32"
+    },
+    {
+      "key": "generator",
+      "label": "Program that makes the inputs",
+      "help": "A .wasm file, 39 KB at most. Without one the inputs are random bytes.",
+      "type": "file",
+      "required": false,
+      "maxLen": 40000,
+      "min": null,
+      "max": null,
+      "options": null,
+      "example": null
+    }
+  ],
+  "artifact": {
+    "description": "A WebAssembly module.",
+    "accept": ".wasm",
+    "maxLen": 1048576
+  },
+  "samples": [],
+  "vectors": [
+    {
+      "name": "the same answers for less",
+      "values": {
+        "cases": "20",
+        "maxFuelPercent": "80",
+        "inputMin": "1",
+        "inputMax": "32",
+        "reference": {
+          "file": "reference.wasm"
+        }
+      },
+      "artifactFile": "cheaper.wasm",
+      "seed": "sample seed"
+    },
+    {
+      "name": "with a generator",
+      "values": {
+        "cases": "20",
+        "maxFuelPercent": "80",
+        "inputMin": "1",
+        "inputMax": "32",
+        "reference": {
+          "file": "reference.wasm"
+        },
+        "generator": {
+          "file": "generator.wasm"
+        }
+      },
+      "artifactFile": "cheaper.wasm",
+      "seed": "sample seed"
+    },
+    {
+      "name": "the reference as the work",
+      "values": {
+        "cases": "20",
+        "maxFuelPercent": "80",
+        "inputMin": "1",
+        "inputMax": "32",
+        "reference": {
+          "file": "reference.wasm"
+        }
+      },
+      "artifactFile": "reference.wasm",
+      "seed": "sample seed"
+    },
+    {
+      "name": "wrong answers",
+      "values": {
+        "cases": "20",
+        "maxFuelPercent": "80",
+        "inputMin": "1",
+        "inputMax": "32",
+        "reference": {
+          "file": "reference.wasm"
+        }
+      },
+      "artifactFile": "wrong.wasm",
+      "seed": "sample seed"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "v": 1,
+  "id": "list.sorted",
+  "version": 1,
+  "abi": "check.v1",
+  "label": "Sorted, nothing twice",
+  "summary": "Checks the order of a list and looks for doubles.",
+  "rule": "Sorted, nothing twice, at least {min} entries",
+  "covers": "Order, doubles and the number of entries.",
+  "notCovered": "Whether an entry belongs there.",
+  "complete": false,
+  "fuelLimit": "200000000",
+  "fields": [
+    {
+      "key": "min",
+      "label": "Fewest entries",
+      "help": "A whole number",
+      "type": "integer",
+      "required": true,
+      "maxLen": null,
+      "min": "1",
+      "max": "1000000",
+      "options": null,
+      "example": "5"
+    }
+  ],
+  "artifact": {
+    "description": "One entry per line.",
+    "accept": ".txt,.csv,text/plain",
+    "maxLen": 262144
+  },
+  "samples": [
+    {
+      "label": "Five fruits",
+      "values": {
+        "min": "5"
+      },
+      "artifactText": "apple\nfig\npeach\npear\npears",
+      "expect": "pass"
+    },
+    {
+      "label": "One letter makes a double",
+      "values": {
+        "min": "5"
+      },
+      "artifactText": "apple\nfig\npeach\npear\npear",
+      "expect": "fail"
+    }
+  ],
+  "vectors": [
+    {
+      "name": "out of order",
+      "values": {
+        "min": "1"
+      },
+      "artifactText": "pear\napple"
+    },
+    {
+      "name": "too few",
+      "values": {
+        "min": "4"
+      },
+      "artifactText": "a\nb\nc"
+    }
+  ]
+}

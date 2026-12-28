@@ -1,0 +1,28 @@
+.wsheet-dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: hidden; }
+.wsheet-dialog::backdrop { background: rgba(8, 7, 7, .62); animation: ws-in .25s both; }
+@keyframes ws-in { from { opacity: 0; } }
+.wsheet { position: absolute; left: 50%; bottom: 0; width: min(680px, 100%); margin-left: calc(min(680px, 100%) / -2); padding: 14px 28px calc(30px + env(safe-area-inset-bottom)); border-radius: 32px 32px 0 0; background: #211f1d; box-shadow: inset 0 1px 0 rgba(244, 239, 230, .16), 0 80px 0 #211f1d, 0 -30px 80px -20px rgba(0, 0, 0, .7); touch-action: none; }
+.wsheet-grab { width: 44px; height: 5px; margin: 0 auto 18px; border-radius: 9px; background: rgba(244, 239, 230, .24); }
+.wsheet-x { position: absolute; right: 16px; top: 16px; }
+.wsheet h2 { font-size: 26px; line-height: 1.2; font-weight: 700; padding-right: 40px; }
+.wsheet-sub { margin-top: 6px; color: var(--dim); font-size: 16px; min-height: 25px; } .wsheet-sub b { color: var(--amber); font-weight: 650; }
+.wsheet h3 { margin: 22px 0 12px; font: 600 15px/1.2 var(--sans); letter-spacing: 0; color: var(--dim); }
+.wchips { display: flex; gap: 3px; margin: 0 -28px; padding: 0 18px 4px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+.wchips li { flex: 0 0 88px; transition: opacity .25s, transform .3s var(--ease); }
+.wchips button, .wchips a { display: grid; justify-items: center; gap: 3px; width: 100%; padding: 8px 2px; border: 0; border-radius: 20px; background: none; text-align: center; }
+.wchips button:hover, .wchips a:hover { background: rgba(244, 239, 230, .05); }
+.wchip { position: relative; display: grid; place-items: center; width: 68px; height: 68px; margin-bottom: 7px; border-radius: 50%; background: #322f2c; box-shadow: inset 0 1px 0 rgba(244, 239, 230, .16); transition: transform .3s var(--ease); }
+.wchip img { width: 36px; height: 36px; border-radius: 10px; }
+.wchip i { position: absolute; right: 3px; bottom: 3px; width: 15px; height: 15px; border-radius: 50%; background: var(--pink); border: 3px solid #211f1d; }
+.wchips a:hover .wchip, .wchips button:hover .wchip { transform: translateY(-3px); }
+.wchips b { font-weight: 600; font-size: 14.5px; line-height: 1.2; white-space: nowrap; } .wchips small { font-size: 14px; color: var(--dim); }
+.wchips li[data-state='off'] { opacity: .3; }
+.wchips li[data-state='on'] { transform: scale(1.06); }
+.wchips li[data-state='on'] button::after { content: ''; width: 60px; height: 3px; margin-top: 7px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--pink), transparent) 0 0 / 200% 100%; animation: ws-wait 1.1s linear infinite; }
+@keyframes ws-wait { from { background-position: 200% 0; } to { background-position: 0 0; } }
+.wsheet-cancel { margin-top: 16px; }
+.wbar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 16px; padding-right: 40px; } .wbar img { border-radius: 14px; } .wbar > div { display: grid; line-height: 1.35; } .wbar b { font-size: 18px; font-weight: 700; } .wbar span { color: var(--dim); font-size: 15.5px; }
+.wbar-sol { text-align: right; } .wbar-sol button { display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; padding: 0; border: 0; background: none; color: var(--pink); font-size: 15.5px; }
+.wbar .wbar-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin: 20px -40px 0 0; }
+.wallet-on img { border-radius: 6px; }
+@media (max-width: 560px) { .wchips li { flex-basis: 104px; } .wbar { grid-template-columns: auto 1fr; } .wbar img { width: 42px; height: 42px; } .wbar-sol { grid-column: 1 / -1; margin-top: 14px; text-align: left; } .wbar-sol button { justify-content: flex-start; } .wsheet { padding-inline: 20px; } .wchips { margin: 0 -20px; padding: 0 12px 4px; } }

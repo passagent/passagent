@@ -1,0 +1,120 @@
+{
+ "v": 1,
+ "id": "json.schema",
+ "version": 1,
+ "abi": "check.v1",
+ "label": "Fits the schema",
+ "summary": "Checks one JSON record against the fields it should have.",
+ "rule": "Fits the schema: {fields}",
+ "covers": "Every field is there and has the right type.",
+ "notCovered": "Whether the values match the document.",
+ "complete": false,
+ "fuelLimit": "200000000",
+ "checkHash": "5d8aaebd423a34e3cebce1e4ac36752a1f53b2ca14b56990f2fa4c551a27d5f4",
+ "checkLen": 16570,
+ "fields": [
+  {
+   "key": "fields",
+   "label": "Fields and their types",
+   "help": "text, number, integer, date or boolean, as name:type",
+   "type": "text",
+   "required": true,
+   "maxLen": 1000,
+   "min": null,
+   "max": null,
+   "options": null,
+   "example": "id:text due:date total:number"
+  }
+ ],
+ "artifact": {
+  "description": "One JSON object.",
+  "accept": ".json,application/json",
+  "maxLen": 262144
+ },
+ "source": {
+  "repo": null,
+  "commit": null,
+  "path": "checks/json-schema",
+  "build": "node tools/build-checks.ts"
+ },
+ "samples": [
+  {
+   "label": "An invoice",
+   "values": {
+    "fields": "id:text due:date total:number"
+   },
+   "artifactText": "{\"id\":\"A-91\",\"due\":\"2026-03-31\",\"total\":1840}",
+   "expect": "pass"
+  },
+  {
+   "label": "A date without its zero",
+   "values": {
+    "fields": "id:text due:date total:number"
+   },
+   "artifactText": "{\"id\":\"A-91\",\"due\":\"2026-3-31\",\"total\":1840}",
+   "expect": "fail"
+  }
+ ],
+ "vectors": [
+  {
+   "name": "An invoice",
+   "paramsHex": "7b226669656c6473223a2269643a74657874206475653a6461746520746f74616c3a6e756d626572227d",
+   "artifactHex": "7b226964223a22412d3931222c22647565223a22323032362d30332d3331222c22746f74616c223a313834307d",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 1,
+    "reason": 0,
+    "score": "0",
+    "units": "47749",
+    "outputHash": "f21fdd417d68963fc133e6d1baf3cfbe3f27db05d731ef49ff79f96fdbacf320",
+    "digest": "b75285150e012bc48e2a257a008854a5d1134bd31bcab015c91c49c44676f36c"
+   }
+  },
+  {
+   "name": "A date without its zero",
+   "paramsHex": "7b226669656c6473223a2269643a74657874206475653a6461746520746f74616c3a6e756d626572227d",
+   "artifactHex": "7b226964223a22412d3931222c22647565223a22323032362d332d3331222c22746f74616c223a313834307d",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "0",
+    "units": "33239",
+    "outputHash": "16e849489307e8c24cbc108fd3ed7425880c64e86dd456ddfdc960a85ffa7f66",
+    "digest": "8171ceb6eea9db389b03ef77c93d81db04d41709db09161791a8a449741b0c7e"
+   }
+  },
+  {
+   "name": "a key twice",
+   "paramsHex": "7b226669656c6473223a2269643a74657874227d",
+   "artifactHex": "7b226964223a2261222c22695c7530303634223a2262227d",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "0",
+    "units": "16289",
+    "outputHash": "0d41d2a959dec53aa8bd48d864ba40f314665b92feeb194ba27593b94815096e",
+    "digest": "aa580f9cce1ac955cc3b9ea6b25ce6d3bf56ba8ca637cca2ccc72176a9481e11"
+   }
+  },
+  {
+   "name": "not JSON",
+   "paramsHex": "7b226669656c6473223a2269643a74657874227d",
+   "artifactHex": "7b226964223a2261222c7d",
+   "seedHex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "fuelLimit": "200000000",
+   "expect": {
+    "status": 2,
+    "reason": 1,
+    "score": "0",
+    "units": "14662",
+    "outputHash": "f01fdb0641a83b560dfc3217b18ce3e71ecbb4f63d5db90c422120a7cfbb7557",
+    "digest": "90f50ea84b99f97635014ff0792499749bc3e34b8fed8c7ec72a98998fc91fe2"
+   }
+  }
+ ]
+}

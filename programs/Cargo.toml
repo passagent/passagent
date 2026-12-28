@@ -1,0 +1,20 @@
+[workspace]
+members = ["verdict_abi", "escrow_core", "verifier_state", "verifier_replay", "stub_verifier"]
+resolver = "2"
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.89"
+publish = false
+
+[workspace.dependencies]
+anchor-lang = { version = "=1.2.2", features = ["init-if-needed"] }
+solana-sha256-hasher = { version = "3", features = ["sha2"] }
+
+[profile.release]
+# Rent for a program is paid by the byte, and the rent of an immutable program never comes back.
+opt-level = "z"
+overflow-checks = true
+lto = "fat"
+codegen-units = 1

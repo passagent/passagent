@@ -1,0 +1,25 @@
+/** Errors of the programs by number. Anchor counts a program's own errors from 6000. INTERFACE.md section 6.3. */
+import { CORE, REPLAY_VERIFIER, STATE_VERIFIER } from './programs.ts'
+import type { Address } from './types.ts'
+
+const core = ['InvalidAmount', 'InvalidDeadline', 'InvalidTimeout', 'DepositTooSmall', 'CheckDataTooLong', 'VerifierNotProgram', 'VerifierNotImmutable', 'MintNotAccepted', 'JobNotOpen', 'DeadlinePassed', 'WorkerNotAllowed', 'DeadlineNotReached', 'LiveSubmissions', 'RevealTooEarly', 'RevealWindowClosed',
+  'SeedUnavailable', 'ArtifactTooLarge', 'CommitmentMismatch', 'NotCommitted', 'NotRevealed', 'SubmissionMismatch', 'NotHead', 'NotAbandoned', 'VerdictPending', 'VerifierMismatch', 'BadVerdict', 'PayeeMismatch', 'NotExpired', 'NotTerminal', 'Unauthorized', 'Closed']
+const replay = ['InvalidPool', 'JobNotOpen', 'TimeoutTooShort', 'AttestationMismatch', 'PoolMismatch', 'BondTooLow', 'MintNotAccepted', 'NotRevealed', 'AlreadyProposed', 'DigestMismatch', 'FuelOverLimit', 'GraceNotOver', 'SameVerdict', 'SelfChallenge', 'ChallengeWindowClosed', 'AlreadyChallenged',
+  'VoteWindowClosed', 'VoteWindowOpen', 'AlreadyVoted', 'PartyCannotVote', 'NotResolved', 'VotesUnsettled', 'InvalidClaim', 'ChallengeWindowOpen', 'WrongState', 'BondLocked', 'UnbondNotReady', 'Closed', 'NotClosed']
+const state = ['BadCheckData', 'TargetMismatch']
+const LISTS: Record<Address, string[]> = { [CORE]: core, [REPLAY_VERIFIER]: replay, [STATE_VERIFIER]: state }
+export const errorName = (program: Address, code: number): string | null => LISTS[program]?.[code - 6000] ?? null
+
+/** What each error says to a person. */
+export const ERROR_TEXT: Record<string, string> = {
+  InvalidAmount: 'The reward is zero or too large.', InvalidDeadline: 'The deadline has to be between 10 minutes and 90 days away.', InvalidTimeout: 'The time for a verdict has to be between 10 minutes and 7 days.', DepositTooSmall: 'The deposit for handing in is below the pay for the check, or below 0.001 SOL.',
+  CheckDataTooLong: 'The check needs more room than a job has.', VerifierNotProgram: 'The verifier is not a program.', VerifierNotImmutable: 'The verifier can be changed by somebody who cannot change the escrow itself, so the escrow does not accept it.', MintNotAccepted: 'This token cannot be locked.', JobNotOpen: 'The job is not open any more.',
+  DeadlinePassed: 'The deadline has passed.', WorkerNotAllowed: 'This job is for another address.', DeadlineNotReached: 'The deadline has not passed yet.', LiveSubmissions: 'Work is still being judged.', RevealTooEarly: 'One moment: the work can be shown from the next slot on.', RevealWindowClosed: 'The window for showing the work has closed.',
+  SeedUnavailable: 'The chain no longer has the record this step needs.', ArtifactTooLarge: 'The work is larger than the job allows.', CommitmentMismatch: 'This is not the work that was locked in.', NotCommitted: 'The work has been shown already.', NotRevealed: 'The work has not been shown yet.', SubmissionMismatch: 'This work belongs to another job.',
+  NotHead: 'Earlier work is still being judged.', NotAbandoned: 'The worker can still show the work.', VerdictPending: 'There is no final verdict yet.', VerifierMismatch: 'The answer did not come from the verifier of this job.', BadVerdict: 'The verifier gave an answer that cannot be read.', PayeeMismatch: 'The runner that is paid for the check is another one.',
+  NotExpired: 'It is too early for this.', NotTerminal: 'This is not finished yet.', Unauthorized: 'This address may not do that.', Closed: 'New jobs and bonds are not taken any more.', NotClosed: 'The owner of this bond can still come for it.',
+  InvalidPool: 'A number of the pool is outside its range.', TimeoutTooShort: 'The job leaves too little time for a verdict in this pool.', AttestationMismatch: 'This verdict belongs to other work.', PoolMismatch: 'The job names another pool.', BondTooLow: 'Not enough of your bond is free.', AlreadyProposed: 'Another runner has answered already.',
+  DigestMismatch: 'The verdict does not match its digest.', FuelOverLimit: 'The run used more than the job allows.', GraceNotOver: 'It is too early to say that the work is missing.', SameVerdict: 'Your result is the same.', SelfChallenge: 'This is your own answer.', ChallengeWindowClosed: 'The time to object has ended.', AlreadyChallenged: 'Somebody has objected already.',
+  VoteWindowClosed: 'The vote has ended.', VoteWindowOpen: 'The vote is still open.', AlreadyVoted: 'You have voted on this one.', PartyCannotVote: 'The two runners who disagree cannot vote.', NotResolved: 'The vote is not settled yet.', VotesUnsettled: 'Votes of the last round have to be settled first.', InvalidClaim: 'The verdict contradicts itself.',
+  ChallengeWindowOpen: 'Others can still object.', WrongState: 'This step does not fit the state of the verdict.', BondLocked: 'Part of this bond stands behind an answer.', UnbondNotReady: 'The wait is not over yet.', BadCheckData: 'The condition of this job cannot be read.', TargetMismatch: 'This is not the account the job looks at.',
+}

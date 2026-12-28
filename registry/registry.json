@@ -1,0 +1,1109 @@
+{
+ "version": 1,
+ "updatedAt": 1798410770,
+ "verifiers": [
+  {
+   "id": "CWG9Asu1Y2MGXqhSn5EbwUBmeunVuhsvdrUosCG2HVr7",
+   "name": "state",
+   "abi": 1,
+   "version": 1,
+   "label": "On-chain condition",
+   "summary": "The chain reads one account and compares it with the value in the job.",
+   "strength": "chain",
+   "finality": "instant",
+   "immutable": true,
+   "replay": {
+    "mode": "chain",
+    "engineId": null
+   }
+  },
+  {
+   "id": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "name": "replay",
+   "abi": 1,
+   "version": 1,
+   "label": "Replayable check",
+   "summary": "A sandboxed program judges the work. Bonded runners report the result and anyone can run it again.",
+   "strength": "bonded",
+   "finality": "window",
+   "immutable": true,
+   "replay": {
+    "mode": "engine",
+    "engineId": "802beee08894c4f34f825531be7291c5e9060a4ba48c4900c1f90642b0eb4055"
+   }
+  }
+ ],
+ "mints": [
+  {
+   "id": "11111111111111111111111111111111",
+   "symbol": "SOL",
+   "name": "Solana",
+   "decimals": 9,
+   "program": "native",
+   "listed": true,
+   "extensions": [],
+   "accepted": true,
+   "refusedBecause": null,
+   "canFreeze": false
+  },
+  {
+   "id": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "symbol": "USDC",
+   "name": "USD Coin",
+   "decimals": 6,
+   "program": "token",
+   "listed": true,
+   "extensions": [],
+   "accepted": true,
+   "refusedBecause": null,
+   "canFreeze": true
+  }
+ ],
+ "templates": [
+  {
+   "id": "formula.fit",
+   "version": 1,
+   "label": "Formula fits",
+   "summary": "Checks one line of arithmetic against the rows it has to give.",
+   "rule": "Fits every row in {maxLen} characters or fewer: {rows}",
+   "covers": "The formula gives the listed output for every row, and it is short enough.",
+   "notCovered": "Inputs that are not in the rows.",
+   "complete": true,
+   "checkHash": "6bfb4602b84d2c4e122a8e1c99bde331c6c564be57c99129d886929350148efe",
+   "checkLen": 15175,
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "fields": [
+    {
+     "key": "rows",
+     "label": "Rows the formula has to fit",
+     "help": "input=output, with spaces between the rows. Four rows or more.",
+     "type": "text",
+     "required": true,
+     "maxLen": 2700,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": "1=1 2=3 3=6 4=10 100=5050"
+    },
+    {
+     "key": "maxLen",
+     "label": "Longest formula allowed",
+     "help": "In characters, spaces not counted",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "1",
+     "max": "120",
+     "options": null,
+     "example": "24"
+    }
+   ],
+   "artifact": {
+    "description": "One line of whole number arithmetic in n, with + - * / % and parentheses.",
+    "accept": ".txt,text/plain",
+    "maxLen": 4096
+   },
+   "fuelLimit": "200000000",
+   "sourceUrl": null,
+   "samples": [
+    {
+     "label": "The running total",
+     "values": {
+      "rows": "1=1 2=3 3=6 4=10 100=5050",
+      "maxLen": "24"
+     },
+     "artifactText": "n * (n + 1) / 2",
+     "expect": "pass"
+    },
+    {
+     "label": "One sign off",
+     "values": {
+      "rows": "1=1 2=3 3=6 4=10 100=5050",
+      "maxLen": "24"
+     },
+     "artifactText": "n * (n - 1) / 2",
+     "expect": "fail"
+    }
+   ]
+  },
+  {
+   "id": "text.placeholders",
+   "version": 1,
+   "label": "Placeholders kept",
+   "summary": "Checks that a translation keeps every placeholder.",
+   "rule": "Every placeholder survives: {placeholders}",
+   "covers": "Each placeholder is there, and no new one appeared.",
+   "notCovered": "Whether the wording is good.",
+   "complete": false,
+   "checkHash": "9137b8bf2ef98ddef6a30e0c1054ddd725d6cfc3212c89119406e305f0b7c615",
+   "checkLen": 12741,
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "fields": [
+    {
+     "key": "placeholders",
+     "label": "Placeholders that must survive",
+     "help": "Separate them with spaces",
+     "type": "text",
+     "required": true,
+     "maxLen": 1000,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": "{name} {count}"
+    }
+   ],
+   "artifact": {
+    "description": "Text, UTF-8.",
+    "accept": ".txt,.json,text/plain",
+    "maxLen": 262144
+   },
+   "fuelLimit": "200000000",
+   "sourceUrl": null,
+   "samples": [
+    {
+     "label": "A French line",
+     "values": {
+      "placeholders": "{name} {count}"
+     },
+     "artifactText": "Bonjour {name}, il reste {count} places",
+     "expect": "pass"
+    },
+    {
+     "label": "One letter in a name",
+     "values": {
+      "placeholders": "{name} {count}"
+     },
+     "artifactText": "Bonjour {nome}, il reste {count} places",
+     "expect": "fail"
+    }
+   ]
+  },
+  {
+   "id": "table.sums",
+   "version": 1,
+   "label": "Rows add up",
+   "summary": "Reads a list of numbers or a table and checks that it adds up to a stated total.",
+   "rule": "Rows add up to {total}",
+   "covers": "Every row is a whole number, in the named column when there is one, and the rows add up to the total.",
+   "notCovered": "Whether they are the right rows.",
+   "complete": false,
+   "checkHash": "15c6a13c0978e71bc7100b3c95c6ca2600eff2177ce7f772129c441e083f0e3f",
+   "checkLen": 14115,
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "fields": [
+    {
+     "key": "total",
+     "label": "Total the rows must reach",
+     "help": "A whole number",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "0",
+     "max": null,
+     "options": null,
+     "example": "1840"
+    },
+    {
+     "key": "column",
+     "label": "Column to add up",
+     "help": "Its name in the header row. Leave it empty for a plain list of numbers.",
+     "type": "text",
+     "required": false,
+     "maxLen": 64,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": "amount"
+    }
+   ],
+   "artifact": {
+    "description": "Whole numbers with line breaks or + between them. With a column named, CSV with a header row.",
+    "accept": ".csv,.txt,text/csv,text/plain",
+    "maxLen": 262144
+   },
+   "fuelLimit": "200000000",
+   "sourceUrl": null,
+   "samples": [
+    {
+     "label": "Four amounts",
+     "values": {
+      "total": "1840"
+     },
+     "artifactText": "420 + 615 + 130 + 675",
+     "expect": "pass"
+    },
+    {
+     "label": "One digit off",
+     "values": {
+      "total": "1840"
+     },
+     "artifactText": "420 + 616 + 130 + 675",
+     "expect": "fail"
+    },
+    {
+     "label": "A table with a column",
+     "values": {
+      "total": "1840",
+      "column": "amount"
+     },
+     "artifactText": "item,amount\ntaxi,420\nhotel,615\nmeals,130\nflights,675",
+     "expect": "pass"
+    },
+    {
+     "label": "A table, one digit off",
+     "values": {
+      "total": "1840",
+      "column": "amount"
+     },
+     "artifactText": "item,amount\ntaxi,420\nhotel,616\nmeals,130\nflights,675",
+     "expect": "fail"
+    }
+   ]
+  },
+  {
+   "id": "json.schema",
+   "version": 1,
+   "label": "Fits the schema",
+   "summary": "Checks one JSON record against the fields it should have.",
+   "rule": "Fits the schema: {fields}",
+   "covers": "Every field is there and has the right type.",
+   "notCovered": "Whether the values match the document.",
+   "complete": false,
+   "checkHash": "5d8aaebd423a34e3cebce1e4ac36752a1f53b2ca14b56990f2fa4c551a27d5f4",
+   "checkLen": 16570,
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "fields": [
+    {
+     "key": "fields",
+     "label": "Fields and their types",
+     "help": "text, number, integer, date or boolean, as name:type",
+     "type": "text",
+     "required": true,
+     "maxLen": 1000,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": "id:text due:date total:number"
+    }
+   ],
+   "artifact": {
+    "description": "One JSON object.",
+    "accept": ".json,application/json",
+    "maxLen": 262144
+   },
+   "fuelLimit": "200000000",
+   "sourceUrl": null,
+   "samples": [
+    {
+     "label": "An invoice",
+     "values": {
+      "fields": "id:text due:date total:number"
+     },
+     "artifactText": "{\"id\":\"A-91\",\"due\":\"2026-03-31\",\"total\":1840}",
+     "expect": "pass"
+    },
+    {
+     "label": "A date without its zero",
+     "values": {
+      "fields": "id:text due:date total:number"
+     },
+     "artifactText": "{\"id\":\"A-91\",\"due\":\"2026-3-31\",\"total\":1840}",
+     "expect": "fail"
+    }
+   ]
+  },
+  {
+   "id": "text.lines",
+   "version": 1,
+   "label": "Lines fit",
+   "summary": "Checks the length of every line.",
+   "rule": "No line longer than {maxLen} characters",
+   "covers": "The longest line is within the limit.",
+   "notCovered": "Timing and wording.",
+   "complete": false,
+   "checkHash": "0eea15009b324bb36810db5edba3ffb47781434a4c57a8ae2d295354b83565b2",
+   "checkLen": 11555,
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "fields": [
+    {
+     "key": "maxLen",
+     "label": "Longest line allowed",
+     "help": "In characters",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "1",
+     "max": "1000000",
+     "options": null,
+     "example": "42"
+    }
+   ],
+   "artifact": {
+    "description": "Text, UTF-8.",
+    "accept": ".srt,.vtt,.txt,text/plain",
+    "maxLen": 262144
+   },
+   "fuelLimit": "200000000",
+   "sourceUrl": null,
+   "samples": [
+    {
+     "label": "A subtitle",
+     "values": {
+      "maxLen": "42"
+     },
+     "artifactText": "Open the board, then pick a job you can do",
+     "expect": "pass"
+    },
+    {
+     "label": "One character more",
+     "values": {
+      "maxLen": "42"
+     },
+     "artifactText": "Open the board, then pick a job you can do.",
+     "expect": "fail"
+    }
+   ]
+  },
+  {
+   "id": "list.phones",
+   "version": 1,
+   "label": "Numbers in form",
+   "summary": "Checks a list of phone numbers.",
+   "rule": "Every number is in international form, {rows} rows",
+   "covers": "Every row starts with a plus sign and a country code, and the row count is right.",
+   "notCovered": "Whether somebody answers.",
+   "complete": false,
+   "checkHash": "a2f11c48e29f2a3fc5f42811583741ef49e812f8bf22e779d6194d104e91265e",
+   "checkLen": 10953,
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "fields": [
+    {
+     "key": "rows",
+     "label": "Rows expected",
+     "help": "A whole number",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "1",
+     "max": "1000000",
+     "options": null,
+     "example": "3"
+    }
+   ],
+   "artifact": {
+    "description": "One number per line.",
+    "accept": ".txt,.csv,text/plain",
+    "maxLen": 262144
+   },
+   "fuelLimit": "200000000",
+   "sourceUrl": null,
+   "samples": [
+    {
+     "label": "One number",
+     "values": {
+      "rows": "1"
+     },
+     "artifactText": "+442079460018",
+     "expect": "pass"
+    },
+    {
+     "label": "Without its plus sign",
+     "values": {
+      "rows": "1"
+     },
+     "artifactText": "442079460018",
+     "expect": "fail"
+    },
+    {
+     "label": "Three numbers",
+     "values": {
+      "rows": "3"
+     },
+     "artifactText": "+442079460018\n+12025550143\n+33142685300",
+     "expect": "pass"
+    },
+    {
+     "label": "One without its plus sign",
+     "values": {
+      "rows": "3"
+     },
+     "artifactText": "+442079460018\n12025550143\n+33142685300",
+     "expect": "fail"
+    }
+   ]
+  },
+  {
+   "id": "list.sorted",
+   "version": 1,
+   "label": "Sorted, nothing twice",
+   "summary": "Checks the order of a list and looks for doubles.",
+   "rule": "Sorted, nothing twice, at least {min} entries",
+   "covers": "Order, doubles and the number of entries.",
+   "notCovered": "Whether an entry belongs there.",
+   "complete": false,
+   "checkHash": "f5483bc180e2fb5e4657f2da23944e7f03edbd2a109658186cf27b16d5764c8a",
+   "checkLen": 11207,
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "fields": [
+    {
+     "key": "min",
+     "label": "Fewest entries",
+     "help": "A whole number",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "1",
+     "max": "1000000",
+     "options": null,
+     "example": "5"
+    }
+   ],
+   "artifact": {
+    "description": "One entry per line.",
+    "accept": ".txt,.csv,text/plain",
+    "maxLen": 262144
+   },
+   "fuelLimit": "200000000",
+   "sourceUrl": null,
+   "samples": [
+    {
+     "label": "Five fruits",
+     "values": {
+      "min": "5"
+     },
+     "artifactText": "apple\nfig\npeach\npear\npears",
+     "expect": "pass"
+    },
+    {
+     "label": "One letter makes a double",
+     "values": {
+      "min": "5"
+     },
+     "artifactText": "apple\nfig\npeach\npear\npear",
+     "expect": "fail"
+    }
+   ]
+  },
+  {
+   "id": "code.match-reference",
+   "version": 1,
+   "label": "Same answers, less compute",
+   "summary": "Compares a program with a reference on inputs it has never seen, and counts the compute both use.",
+   "rule": "Returns what the reference returns on {cases} generated inputs, with at most {maxFuelPercent}% of its fuel",
+   "covers": "Every generated input gives the same output as the reference, and the program uses less compute.",
+   "notCovered": "Inputs the generator never makes.",
+   "complete": true,
+   "checkHash": "8b577f597bb1b62a75d5897a1f0efc31686413320faee74e452a3855e2baae63",
+   "checkLen": 12943,
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "fields": [
+    {
+     "key": "reference",
+     "label": "Reference program",
+     "help": "A .wasm file that gives the right answers, 146 KB at most",
+     "type": "file",
+     "required": true,
+     "maxLen": 150000,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "cases",
+     "label": "Inputs to try",
+     "help": "Made from a seed nobody knows before the work is in",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "1",
+     "max": "10000",
+     "options": null,
+     "example": "200"
+    },
+    {
+     "key": "maxFuelPercent",
+     "label": "Most compute allowed",
+     "help": "In percent of what the reference uses. The reference itself uses 100.",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "1",
+     "max": "99",
+     "options": null,
+     "example": "80"
+    },
+    {
+     "key": "inputMin",
+     "label": "Shortest input",
+     "help": "In bytes",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "0",
+     "max": "65536",
+     "options": null,
+     "example": "1"
+    },
+    {
+     "key": "inputMax",
+     "label": "Longest input",
+     "help": "In bytes",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "0",
+     "max": "65536",
+     "options": null,
+     "example": "32"
+    },
+    {
+     "key": "generator",
+     "label": "Program that makes the inputs",
+     "help": "A .wasm file, 39 KB at most. Without one the inputs are random bytes.",
+     "type": "file",
+     "required": false,
+     "maxLen": 40000,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "artifact": {
+    "description": "A WebAssembly module.",
+    "accept": ".wasm",
+    "maxLen": 1048576
+   },
+   "fuelLimit": "2000000000",
+   "sourceUrl": null,
+   "samples": []
+  }
+ ],
+ "jobTypes": [
+  {
+   "id": "formula.fit",
+   "version": 1,
+   "label": "Formula",
+   "summary": "One line of arithmetic that fits every row you give.",
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "templateId": "formula.fit",
+   "encoder": "json-canonical-v1",
+   "fields": [
+    {
+     "key": "rows",
+     "label": "Rows the formula has to fit",
+     "help": "input=output, with spaces between the rows. Four rows or more.",
+     "type": "text",
+     "required": true,
+     "maxLen": 2700,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": "1=1 2=3 3=6 4=10 100=5050"
+    },
+    {
+     "key": "maxLen",
+     "label": "Longest formula allowed",
+     "help": "In characters, spaces not counted",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "1",
+     "max": "120",
+     "options": null,
+     "example": "24"
+    }
+   ],
+   "defaults": {
+    "deadlineSecs": 259200,
+    "verdictTimeoutSecs": 6000,
+    "fuelLimit": "200000000"
+   }
+  },
+  {
+   "id": "text.localize",
+   "version": 1,
+   "label": "Translation",
+   "summary": "No placeholder lost on the way.",
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "templateId": "text.placeholders",
+   "encoder": "json-canonical-v1",
+   "fields": [
+    {
+     "key": "placeholders",
+     "label": "Placeholders that must survive",
+     "help": "Separate them with spaces",
+     "type": "text",
+     "required": true,
+     "maxLen": 1000,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": "{name} {count}"
+    }
+   ],
+   "defaults": {
+    "deadlineSecs": 259200,
+    "verdictTimeoutSecs": 6000,
+    "fuelLimit": "200000000"
+   }
+  },
+  {
+   "id": "ledger.reconcile",
+   "version": 1,
+   "label": "Ledger",
+   "summary": "The rows add up to the total you give.",
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "templateId": "table.sums",
+   "encoder": "json-canonical-v1",
+   "fields": [
+    {
+     "key": "total",
+     "label": "Total the rows must reach",
+     "help": "A whole number",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "0",
+     "max": null,
+     "options": null,
+     "example": "1840"
+    },
+    {
+     "key": "column",
+     "label": "Column to add up",
+     "help": "Its name in the header row. Leave it empty for a plain list of numbers.",
+     "type": "text",
+     "required": false,
+     "maxLen": 64,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": "amount"
+    }
+   ],
+   "defaults": {
+    "deadlineSecs": 259200,
+    "verdictTimeoutSecs": 6000,
+    "fuelLimit": "200000000"
+   }
+  },
+  {
+   "id": "data.extract",
+   "version": 1,
+   "label": "Data",
+   "summary": "Documents become records that fit your schema.",
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "templateId": "json.schema",
+   "encoder": "json-canonical-v1",
+   "fields": [
+    {
+     "key": "fields",
+     "label": "Fields and their types",
+     "help": "text, number, integer, date or boolean, as name:type",
+     "type": "text",
+     "required": true,
+     "maxLen": 1000,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": "id:text due:date total:number"
+    }
+   ],
+   "defaults": {
+    "deadlineSecs": 259200,
+    "verdictTimeoutSecs": 6000,
+    "fuelLimit": "200000000"
+   }
+  },
+  {
+   "id": "text.subtitle",
+   "version": 1,
+   "label": "Subtitles",
+   "summary": "No line too long for the screen.",
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "templateId": "text.lines",
+   "encoder": "json-canonical-v1",
+   "fields": [
+    {
+     "key": "maxLen",
+     "label": "Longest line allowed",
+     "help": "In characters",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "1",
+     "max": "1000000",
+     "options": null,
+     "example": "42"
+    }
+   ],
+   "defaults": {
+    "deadlineSecs": 259200,
+    "verdictTimeoutSecs": 6000,
+    "fuelLimit": "200000000"
+   }
+  },
+  {
+   "id": "contacts.clean",
+   "version": 1,
+   "label": "Contacts",
+   "summary": "Every number in international form.",
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "templateId": "list.phones",
+   "encoder": "json-canonical-v1",
+   "fields": [
+    {
+     "key": "rows",
+     "label": "Rows expected",
+     "help": "A whole number",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "1",
+     "max": "1000000",
+     "options": null,
+     "example": "3"
+    }
+   ],
+   "defaults": {
+    "deadlineSecs": 259200,
+    "verdictTimeoutSecs": 6000,
+    "fuelLimit": "200000000"
+   }
+  },
+  {
+   "id": "list.merge",
+   "version": 1,
+   "label": "Lists",
+   "summary": "Sorted, with nothing in it twice.",
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "templateId": "list.sorted",
+   "encoder": "json-canonical-v1",
+   "fields": [
+    {
+     "key": "min",
+     "label": "Fewest entries",
+     "help": "A whole number",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "1",
+     "max": "1000000",
+     "options": null,
+     "example": "5"
+    }
+   ],
+   "defaults": {
+    "deadlineSecs": 259200,
+    "verdictTimeoutSecs": 6000,
+    "fuelLimit": "200000000"
+   }
+  },
+  {
+   "id": "code.optimize",
+   "version": 1,
+   "label": "Optimize",
+   "summary": "The same answers for less compute.",
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "templateId": "code.match-reference",
+   "encoder": "json-canonical-v1",
+   "fields": [
+    {
+     "key": "reference",
+     "label": "Reference program",
+     "help": "A .wasm file that gives the right answers, 146 KB at most",
+     "type": "file",
+     "required": true,
+     "maxLen": 150000,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": null
+    },
+    {
+     "key": "cases",
+     "label": "Inputs to try",
+     "help": "Made from a seed nobody knows before the work is in",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "1",
+     "max": "10000",
+     "options": null,
+     "example": "200"
+    },
+    {
+     "key": "maxFuelPercent",
+     "label": "Most compute allowed",
+     "help": "In percent of what the reference uses. The reference itself uses 100.",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "1",
+     "max": "99",
+     "options": null,
+     "example": "80"
+    },
+    {
+     "key": "inputMin",
+     "label": "Shortest input",
+     "help": "In bytes",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "0",
+     "max": "65536",
+     "options": null,
+     "example": "1"
+    },
+    {
+     "key": "inputMax",
+     "label": "Longest input",
+     "help": "In bytes",
+     "type": "integer",
+     "required": true,
+     "maxLen": null,
+     "min": "0",
+     "max": "65536",
+     "options": null,
+     "example": "32"
+    },
+    {
+     "key": "generator",
+     "label": "Program that makes the inputs",
+     "help": "A .wasm file, 39 KB at most. Without one the inputs are random bytes.",
+     "type": "file",
+     "required": false,
+     "maxLen": 40000,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "defaults": {
+    "deadlineSecs": 259200,
+    "verdictTimeoutSecs": 6000,
+    "fuelLimit": "2000000000"
+   }
+  },
+  {
+   "id": "chain.condition",
+   "version": 1,
+   "label": "On-chain",
+   "summary": "An account ends up in the state the job asks for. Does not cover who caused the state, or whether it lasts.",
+   "verifier": "CWG9Asu1Y2MGXqhSn5EbwUBmeunVuhsvdrUosCG2HVr7",
+   "templateId": null,
+   "encoder": "state-v1",
+   "fields": [
+    {
+     "key": "target",
+     "label": "Account to look at",
+     "help": "Its address",
+     "type": "address",
+     "required": true,
+     "maxLen": null,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": "EQBrS5Nnabg1sVFV5kT1jqaQqpgi963WBKezCuESjtcD"
+    },
+    {
+     "key": "mode",
+     "label": "What counts",
+     "help": "Compared in the transaction that pays",
+     "type": "select",
+     "required": true,
+     "maxLen": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "lamports",
+       "label": "Its SOL balance"
+      },
+      {
+       "value": "data",
+       "label": "A number in its data"
+      },
+      {
+       "value": "closed",
+       "label": "That it is closed"
+      }
+     ],
+     "example": "lamports"
+    },
+    {
+     "key": "op",
+     "label": "It has to be",
+     "help": "Compared with the value",
+     "type": "select",
+     "required": true,
+     "maxLen": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "ge",
+       "label": "at least"
+      },
+      {
+       "value": "le",
+       "label": "at most"
+      },
+      {
+       "value": "eq",
+       "label": "exactly"
+      },
+      {
+       "value": "ne",
+       "label": "anything but"
+      }
+     ],
+     "example": "ge",
+     "when": {
+      "key": "mode",
+      "in": [
+       "lamports",
+       "data"
+      ]
+     }
+    },
+    {
+     "key": "value",
+     "label": "Value",
+     "help": "A SOL balance counts in lamports: 1 SOL is 1000000000. For exact bytes start with 0x.",
+     "type": "text",
+     "required": true,
+     "maxLen": 100,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": "1000000000",
+     "when": {
+      "key": "mode",
+      "in": [
+       "lamports",
+       "data"
+      ]
+     }
+    },
+    {
+     "key": "owner",
+     "label": "Program that owns the account",
+     "help": "Any program when left empty",
+     "type": "address",
+     "required": false,
+     "maxLen": null,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": null,
+     "when": {
+      "key": "mode",
+      "in": [
+       "lamports",
+       "data"
+      ]
+     }
+    },
+    {
+     "key": "offset",
+     "label": "Where the number starts",
+     "help": "Byte in the account data, 0 when left empty",
+     "type": "integer",
+     "required": false,
+     "maxLen": null,
+     "min": "0",
+     "max": "4294967295",
+     "options": null,
+     "example": null,
+     "when": {
+      "key": "mode",
+      "in": [
+       "data"
+      ]
+     }
+    },
+    {
+     "key": "len",
+     "label": "Length of the number",
+     "help": "8 bytes when not set",
+     "type": "select",
+     "required": false,
+     "maxLen": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "1",
+       "label": "1 byte"
+      },
+      {
+       "value": "2",
+       "label": "2 bytes"
+      },
+      {
+       "value": "4",
+       "label": "4 bytes"
+      },
+      {
+       "value": "8",
+       "label": "8 bytes"
+      },
+      {
+       "value": "16",
+       "label": "16 bytes"
+      },
+      {
+       "value": "32",
+       "label": "32 bytes"
+      }
+     ],
+     "example": null,
+     "when": {
+      "key": "mode",
+      "in": [
+       "data"
+      ]
+     }
+    }
+   ],
+   "defaults": {
+    "deadlineSecs": 259200,
+    "verdictTimeoutSecs": 3600,
+    "fuelLimit": null
+   }
+  },
+  {
+   "id": "custom",
+   "version": 1,
+   "label": "Your own",
+   "summary": "A check program written by the poster. It can judge anything it can read.",
+   "verifier": "HYdGXAwsTcoX9qvHWpzC345SLaPAcqjkLj8wy6yFkHUu",
+   "templateId": null,
+   "encoder": "raw",
+   "fields": [
+    {
+     "key": "params",
+     "label": "Settings for the check",
+     "help": "Any file, 256 KB at most. The program gets it as it is.",
+     "type": "file",
+     "required": false,
+     "maxLen": 262144,
+     "min": null,
+     "max": null,
+     "options": null,
+     "example": null
+    }
+   ],
+   "defaults": {
+    "deadlineSecs": 259200,
+    "verdictTimeoutSecs": 6000,
+    "fuelLimit": "2000000000"
+   }
+  }
+ ]
+}

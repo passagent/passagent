@@ -80,7 +80,7 @@ export interface ProtocolInfo {
   slot: { current: Slot; msPerSlot: number }
   /** null until the token exists. */
   tokenMint: Address | null
-  /** Full URL of the project's X account. It becomes public together with tokenMint, null before that. */
+  /** Full URL of the project's X account, null when none is set. It does not wait for the token. */
   xUrl: string | null
   packages: { sdk: string; cli: string; mcp: string }
 }

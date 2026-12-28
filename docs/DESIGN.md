@@ -934,7 +934,7 @@ JSON over HTTPS under `/api`. Responses are the INTERFACE types, unchanged. Erro
 | `GET /api/v1/events` | `job`, `submission`, `address`, `types`, `cursor`, `limit` | `Page<ChainEvent>` |
 | `GET /api/v1/stream` | same filters | server-sent events, one `ChainEvent` per message, `id` = cursor, resumable with `Last-Event-ID` |
 | blob routes | section 11.1 | |
-| `GET /api/v1/launch` | | `{ launched, tokenMint, xUrl }`. The last two are null until the token's mint is on mainnet |
+| `GET /api/v1/launch` | | `{ launched, tokenMint, xUrl }`. `tokenMint` is null until the token's mint is on mainnet. `xUrl` is there from the start |
 | `POST /api/v1/rpc` | a JSON-RPC question | passes the questions of the site and the CLI on to the node, so its address stays on the server. `503` when no node answers, which is not a no. Only the methods they need; `getProgramAccounts` is not one of them |
 | `GET /api/status` | | for the operator: what the server waits for, how the launch watch and the index are doing. Never the hidden values |
 | `GET /pkg/<name>.tgz` | | the CLI, the MCP server and the SDK, packed by `tools/pack.ts` |

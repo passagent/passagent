@@ -1,4 +1,4 @@
-/** The X logo with a link to the project's account. The address comes from the server and is null until the token is out, so until then there is nothing here. */
+/** The X logo with a link to the project's account. The address comes from the server. Without one there is nothing here. */
 import { CONFIG } from '../config'
 import { useProtocol } from '../adapter'
 

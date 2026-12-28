@@ -38,9 +38,9 @@ export default function Shell() {
       <header className="head app-head">
         <Go to="/" className="head-brand" aria-label={`${CONFIG.name}, front page`}><Mark />{CONFIG.name}</Go><StageTag />
         <nav aria-label="Main">{NAV.map(([to, t]) => <Go key={to} to={to} aria-current={on(to) ? 'page' : undefined}>{t}</Go>)}</nav>
-        <div className="head-end"><XLink className="icon-btn" /><Go to="/account" className="head-me" aria-current={on('/account') ? 'page' : undefined}>Account</Go><WalletButton /><button ref={button} className="icon-btn app-menu" aria-expanded={menu} aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(!menu)}><Icon icon={menu ? X : Menu} size={24} /></button></div>
+        <div className="head-end"><XLink className="icon-btn head-x" /><Go to="/account" className="head-me" aria-current={on('/account') ? 'page' : undefined}>Account</Go><WalletButton /><button ref={button} className="icon-btn app-menu" aria-expanded={menu} aria-label={menu ? 'Close menu' : 'Open menu'} onClick={() => setMenu(!menu)}><Icon icon={menu ? X : Menu} size={24} /></button></div>
       </header>
-      <AnimatePresence>{menu && <motion.nav className="app-drawer" aria-label="Menu" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>{NAV.map(([to, t]) => <Go key={to} to={to} aria-current={on(to) ? 'page' : undefined}>{t}</Go>)}<Go to="/account">Account</Go></motion.nav>}</AnimatePresence>
+      <AnimatePresence>{menu && <motion.nav className="app-drawer" aria-label="Menu" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>{NAV.map(([to, t]) => <Go key={to} to={to} aria-current={on(to) ? 'page' : undefined}>{t}</Go>)}<Go to="/account">Account</Go><XLink className="drawer-x" size={20} /></motion.nav>}</AnimatePresence>
       <StageNote />
       <main className="app-main" ref={page}><Guard at={pathname}><Suspense fallback={<div className="app-wait" />}>
         <Routes>

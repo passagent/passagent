@@ -1,4 +1,4 @@
-/** The footer of every page: links and, once there is a token, its address and the X account. Both come from the server in the same answer. */
+/** The footer of every page: links, the X account and, once there is a token, its address. Both come from the server. */
 import { CONFIG } from '../config'
 import { useProtocol } from '../adapter'
 import { Go } from '../transition/nav'
